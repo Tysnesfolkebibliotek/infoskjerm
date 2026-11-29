@@ -20,7 +20,7 @@
                         havbla (Havblå), solgul (Solgul), mynte (Mynte), dognet (Dag og natt: lys om dagen,
                         mørk etter solnedgang), polar (Polar: klassisk polarklokke med tekst langs banda),
                         gnomon (Gnomon: ei flate av kvadrat som blir fylt gjennom døgnet),
-                        solur (Solur: skuggen viser timen, ein mann som går rundt kanten viser minutta). Namna står òg i plakatmal.js (KLOKKESTILAR)
+                        solur (Solur: mannen midt på er visaren, skuggen viser timen, ein stein viser minutta). Namna står òg i plakatmal.js (KLOKKESTILAR)
     utan=skule,ferje    ta bort boksar: ope (opningstid), skule, ver, sol, ferje, dag (Dagen i dag), fare (farevarsel),
                         avvik (stripa om avvikande opningstid)
     veksle=0            vis alt på éin gong, med enklare vêr (standard: éin ting om gongen under klokka,
@@ -153,8 +153,8 @@
   :root[data-stil="gnomon"] .namn { font-family: var(--klokkeskrift); letter-spacing: .04em; }
   :root[data-stil="gnomon"] .rad { border-top: .2rem solid #111; }
   :root[data-stil="gnomon"].veksle .klokkeblokk { border-bottom: .2rem solid #111; }
-  /* Solur: ei rund steinskive sett ovanfrå og litt frå sida. Skuggen frå visaren midt på viser timen,
-     ein liten mann som går rundt kanten viser minutta. Same sol, så skuggane er parallelle. */
+  /* Solur (analemmatisk): ei rund steinskive sett ovanfrå og litt frå sida. Ein mann står midt på og er
+     sjølv visaren – skuggen hans viser timen. Ein liten bronsestein langs kanten viser minutta. */
   :root[data-stil="solur"] { --bakgrunn: #f1ece2; --tekst: #2b2620; --dempa: #7a7064; --aksent: #a4562f; --aksent-tekst: #fff; --gron: #4c7a3a;
                              --skrift: "Lato", "Ubuntu", sans-serif; --klokkeskrift: "Cinzel", Georgia, serif; }
   :root[data-stil="solur"] .klokke { display: none; }
@@ -662,42 +662,39 @@ if (STIL === "solur") {
                             transform: `translate(${x} ${y}) scale(1 ${K + .18})` });
     e.textContent = t;
   });
-  // Skuggane (under visaren og mannen)
-  const timeskugge = lag("polygon", { fill: "rgba(40,30,20,.32)" });
-  const mannskugge = lag("line", { stroke: "rgba(40,30,20,.32)", "stroke-width": 4, "stroke-linecap": "round" });
-  // Visaren midt på: ein trekant som står opp, med eggen mot XII
-  const visar = lag("polygon", { fill: "#6e5a44", points: `${CX},${CY - 34} ${CX - 2},${CY + 1.4} ${CX + 2},${CY + 1.4}` });
-  lag("ellipse", { cx: CX, cy: CY + 1, rx: 4, ry: 4 * K, fill: "#6e5a44" });
-  // Mannen: hovud, kropp, armar og bein. Teikna med føtene i (0,0), om lag 30 einingar høg,
-  // skalert etter kor nær han står.
-  const mann = lag("g", {});
-  const strek = (b) => ({ stroke: "#2b2620", "stroke-linecap": "round", "stroke-width": b, fill: "none" });
-  const beinV = lag("line", { x1: -.9, y1: -13, x2: -2, y2: 0, ...strek(3) }, mann);
-  const beinH = lag("line", { x1: .9, y1: -13, x2: 2, y2: 0, ...strek(3) }, mann);
-  lag("path", { d: "M-3.4,-24 Q0,-26 3.4,-24 L3,-12 Q0,-11 -3,-12 Z", fill: "#3f5a6b" }, mann);   // jakke
-  const armV = lag("line", { x1: -3.2, y1: -23, x2: -4.2, y2: -14, ...strek(2.2) }, mann);
-  const armH = lag("line", { x1: 3.2, y1: -23, x2: 4.2, y2: -14, ...strek(2.2) }, mann);
-  lag("circle", { cx: 0, cy: -28.6, r: 3.4, fill: "#2b2620" }, mann);                              // hovud
-  lag("path", { d: "M-4.4,-30 Q0,-36 4.4,-30 Z", fill: "#a4562f" }, mann);                         // lue
+  // Analemmatisk solur: mannen står midt på og er sjølv visaren. Skuggen hans viser timen.
+  // Minutta: ein liten bronsestein som glir langs minuttringen.
+  const stein = lag("g", {});
+  const steinskugge = lag("ellipse", { rx: 3.4, ry: 3.4 * K, fill: "rgba(40,30,20,.28)" }, stein);
+  const steinkropp = lag("ellipse", { rx: 3.4, ry: 3.4 * K + 1.1, fill: "#8d6235" }, stein);
+  const steinglans = lag("ellipse", { rx: 1.3, ry: .6, fill: "#d9b583", opacity: .8 }, stein);
+  // Ståstaden: ei lita steinplate
+  lag("ellipse", { cx: CX, cy: CY, rx: 9, ry: 9 * K, fill: "#cfc6b3", stroke: "#b9af9c", "stroke-width": .5 });
+  const skugge = lag("polygon", { fill: "rgba(40,30,20,.30)" });
+  // Silhuetten: éin mørk figur, om lag 44 einingar høg, føtene i (CX, CY)
+  const mann = lag("g", { transform: `translate(${CX} ${CY + .6})` });
+  lag("path", { fill: "#2b2620", d: "M-3.7,-33.6 Q0,-35.2 3.7,-33.6 Q4.6,-33 4.6,-31.6 L4.4,-20.6 Q4.3,-19.6 3.6,-19.8 L3.2,-28 L2.9,-21 " +
+    "L2.5,-1.2 Q2.6,0 1.4,0 L.9,0 Q.4,0 .4,-.8 L.2,-17.4 L-.2,-17.4 L-.4,-.8 Q-.4,0 -.9,0 L-1.4,0 Q-2.6,0 -2.5,-1.2 " +
+    "L-2.9,-21 L-3.2,-28 L-3.6,-19.8 Q-4.3,-19.6 -4.4,-20.6 L-4.6,-31.6 Q-4.6,-33 -3.7,-33.6 Z" }, mann);
+  lag("rect", { x: -1, y: -36.2, width: 2, height: 2.4, fill: "#2b2620" }, mann);
+  lag("circle", { cx: 0, cy: -39.4, r: 3.4, fill: "#2b2620" }, mann);
 
+  // Skuggeforma til mannen langs bakken: u = lengs med skuggen (0 ved føtene), w = på tvers.
+  const PROFIL = [[0, 1.4], [.42, 1.7], [.46, 3.4], [.74, 3.6], [.78, 1.1], [.82, 1.1]];
   const teikn = () => {
-    const d = no(), h = d.getHours() % 12, m = d.getMinutes(), s = d.getSeconds() + d.getMilliseconds() / 1000;
-    // Timeskuggen: frå visaren mot timen (med minutta, så han glir)
-    const vt = (h + m / 60) / 12 * 2 * Math.PI, [tx, ty] = pkt(vt, R * .6);
-    const [nx, ny] = [Math.cos(vt), Math.sin(vt) * K];      // vinkelrett på skuggen, for breidda
-    timeskugge.setAttribute("points", `${CX + 3.4 * nx},${CY + 3.4 * ny} ${tx},${ty} ${CX - 3.4 * nx},${CY - 3.4 * ny}`);
-    // Mannen står på ringen der minuttet er, og tek eit lite steg kvart sekund
-    const vm = (m + s / 60) / 60 * 2 * Math.PI, [mx, my] = pkt(vm, R * .9), djup = .8 + .35 * (1 - Math.cos(vm)) / 2;
-    mann.setAttribute("transform", `translate(${mx} ${my}) scale(${djup})`);
-    const steg = Math.sin(s * Math.PI) * 3;                 // eitt steg i sekundet
-    beinV.setAttribute("x2", -1 - steg); beinH.setAttribute("x2", 1 + steg);
-    armV.setAttribute("x2", -3.6 + steg * .8); armH.setAttribute("x2", 3.6 - steg * .8);
-    // Skuggen til mannen: same retning som timeskuggen, lengd etter kor høg han er
-    const l = 24 * djup;
-    mannskugge.setAttribute("x1", mx); mannskugge.setAttribute("y1", my);
-    mannskugge.setAttribute("x2", mx + l * Math.sin(vt)); mannskugge.setAttribute("y2", my - l * K * Math.cos(vt));
-    // Står mannen bak visaren (lengst borte), skal visaren teiknast framfor han
-    if (my < CY) svg.insertBefore(mann, visar); else svg.append(mann);
+    const d = no(), h = d.getHours() % 12, m = d.getMinutes(), sek = d.getSeconds() + d.getMilliseconds() / 1000;
+    // Timeskuggen: retning mot timen (med minutta, så han glir), om lag to tredjedelar ut på skiva
+    const vt = (h + m / 60) / 12 * 2 * Math.PI, L = R * .66;
+    const bakke = (u, w) => [CX + u * Math.sin(vt) + w * Math.cos(vt), CY - (u * Math.cos(vt) - w * Math.sin(vt)) * K];
+    const venstre = PROFIL.map(([u, w]) => bakke(u * L, w)), hogre = PROFIL.map(([u, w]) => bakke(u * L, -w)).reverse();
+    const hovud = [];   // hovudet som ein sirkel ytst i skuggen
+    for (let a = -Math.PI / 2; a <= Math.PI * 1.5; a += Math.PI / 8) hovud.push(bakke(L * .9 + Math.sin(a) * L * .08, Math.cos(a) * 3.1));
+    skugge.setAttribute("points", [...venstre, ...hovud.slice(0, 9), ...hogre].map(p => p.map(v => v.toFixed(2)).join(",")).join(" "));
+    // Minuttsteinen glir jamt langs ringen. Skuggen hans fell same veg som skuggen til mannen.
+    const vm = (m + sek / 60) / 60 * 2 * Math.PI, [mx, my] = pkt(vm, R * .9);
+    steinkropp.setAttribute("cx", mx); steinkropp.setAttribute("cy", my - .9);
+    steinglans.setAttribute("cx", mx - .7); steinglans.setAttribute("cy", my - 1.6);
+    steinskugge.setAttribute("cx", mx + 1.6 * Math.sin(vt)); steinskugge.setAttribute("cy", my - 1.6 * K * Math.cos(vt));
   };
   teikn();
   let sist = 0;
