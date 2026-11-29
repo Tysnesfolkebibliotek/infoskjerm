@@ -19,7 +19,8 @@
     stil=avis           klokkestil (fargar, skrift og form): petrol (Sand og petrol, standard), avis (Avispapir),
                         havbla (Havblå), solgul (Solgul), mynte (Mynte), dognet (Dag og natt: lys om dagen,
                         mørk etter solnedgang), polar (Polar: klassisk polarklokke med tekst langs banda),
-                        gnomon (Gnomon: ei flate av kvadrat som blir fylt gjennom døgnet). Namna står òg i plakatmal.js (KLOKKESTILAR)
+                        gnomon (Gnomon: ei flate av kvadrat som blir fylt gjennom døgnet),
+                        solur (Solur: skuggen viser timen, ein mann som går rundt kanten viser minutta). Namna står òg i plakatmal.js (KLOKKESTILAR)
     utan=skule,ferje    ta bort boksar: ope (opningstid), skule, ver, sol, ferje, dag (Dagen i dag), fare (farevarsel),
                         avvik (stripa om avvikande opningstid)
     veksle=0            vis alt på éin gong, med enklare vêr (standard: éin ting om gongen under klokka,
@@ -152,6 +153,16 @@
   :root[data-stil="gnomon"] .namn { font-family: var(--klokkeskrift); letter-spacing: .04em; }
   :root[data-stil="gnomon"] .rad { border-top: .2rem solid #111; }
   :root[data-stil="gnomon"].veksle .klokkeblokk { border-bottom: .2rem solid #111; }
+  /* Solur: ei rund steinskive sett ovanfrå og litt frå sida. Skuggen frå visaren midt på viser timen,
+     ein liten mann som går rundt kanten viser minutta. Same sol, så skuggane er parallelle. */
+  :root[data-stil="solur"] { --bakgrunn: #f1ece2; --tekst: #2b2620; --dempa: #7a7064; --aksent: #a4562f; --aksent-tekst: #fff; --gron: #4c7a3a;
+                             --skrift: "Lato", "Ubuntu", sans-serif; --klokkeskrift: "Cinzel", Georgia, serif; }
+  :root[data-stil="solur"] .klokke { display: none; }
+  :root[data-stil="solur"] .solur { display: block; }
+  :root[data-stil="solur"] .klokkeblokk { text-align: center; }
+  :root[data-stil="solur"] .dato { justify-content: center; font-family: var(--klokkeskrift); }
+  :root[data-stil="solur"] .namn { font-family: var(--klokkeskrift); letter-spacing: .08em; }
+  :root[data-stil="solur"] .rad { border-top-color: rgba(43,38,32,.18); }
   /* Dag og natt: lys om dagen, mørk når sola har gått ned. Svært tynn klokke (Inter) */
   :root[data-stil="dognet"] { --bakgrunn: #f6f6f2; --tekst: #14171c; --dempa: #626a75; --aksent: #e4572e; --aksent-tekst: #fff; --gron: #2a7a4b;
                               --skrift: "Inter", "Ubuntu", sans-serif; --klokkevekt: 200; --klokkespenn: -.05em; --ks: 1.05; }
@@ -240,6 +251,13 @@
   .gnomon .tal { font-family: var(--klokkeskrift); font-weight: 700; text-anchor: middle; dominant-baseline: central;
                  fill: #fff; letter-spacing: -.04em; pointer-events: none; }
   .gnomon .tal.tom { fill: #9a9a96; }
+
+  /* Solur (berre i stilen «Solur») */
+  .solur { display: none; }
+  .solur svg { display: block; width: 100%; height: auto; overflow: visible; }
+  :root.tett .solur svg { width: 84%; margin: 0 auto; }
+  :root.tettare .solur svg { width: 68%; margin: 0 auto; }
+  .solur .romar { font-family: var(--klokkeskrift); font-weight: 700; fill: #5b5247; text-anchor: middle; dominant-baseline: central; }
 
   /* ---- Radene ---- */
   /* Klokka og radene står midt i den ledige plassen mellom farevarselet og botnen */
@@ -407,6 +425,7 @@
       <svg id="gnomonflate" viewBox="0 0 38 18"></svg>
       <div class="linje"><span id="gnomondato"></span></div>
     </div>
+    <div class="solur" id="solur" aria-hidden="true"><svg id="solurflate" viewBox="0 0 200 124"></svg></div>
     <svg class="polar" id="polar" viewBox="0 0 200 200" aria-hidden="true"></svg>
     <div class="dato"><b id="dato"></b><span id="veke"></span></div>
   </div>
@@ -516,6 +535,7 @@ const STILAR = {
   dognet:   ["Inter:wght@200;400;700"],
   polar:    ["Space+Mono:wght@700", "Space+Grotesk:wght@400;700"],
   gnomon:   ["Space+Mono:wght@400;700", "Space+Grotesk:wght@400;700"],
+  solur:    ["Cinzel:wght@700", "Lato:wght@400;700;900"],
 };
 // Eldre lenkjer: farge=… blir til næraste stil, farge=auto til «Dag og natt»
 const GAMLE_FARGAR = { petrol: "petrol", papir: "klassisk", havbla: "havbla", himmel: "havbla", sennep: "solgul", aprikos: "retro",
@@ -617,6 +637,73 @@ if (STIL === "polar") {
   // Når nettskrifta er lasta, er teksten ei anna breidd: mål på nytt
   document.fonts && document.fonts.ready.then(() => { for (const k in tekstLengd) delete tekstLengd[k]; });
 }
+// Soluret. Skiva er ein sirkel på bakken, sett skrått ovanfrå: eit punkt med vinkel v (0 = XII, med klokka)
+// og radius r ligg på (CX + r·sin v, CY − r·K·cos v). XII er lengst borte, VI nærast.
+if (STIL === "solur") {
+  const ns = "http://www.w3.org/2000/svg", svg = $("solurflate");
+  const CX = 100, CY = 70, R = 90, K = .46, TJUKK = 8;
+  const pkt = (v, r) => [CX + r * Math.sin(v), CY - r * K * Math.cos(v)];
+  const lag = (namn, attr, mor = svg) => { const e = document.createElementNS(ns, namn); for (const [k, v] of Object.entries(attr)) e.setAttribute(k, v); mor.append(e); return e; };
+  // Steinskiva: sida (tjukkleiken) og toppen, med ein tynn ring innanfor kanten
+  lag("ellipse", { cx: CX, cy: CY + TJUKK, rx: R, ry: R * K, fill: "#b4aa96" });
+  lag("rect", { x: CX - R, y: CY, width: 2 * R, height: TJUKK, fill: "#b4aa96" });
+  lag("ellipse", { cx: CX, cy: CY, rx: R, ry: R * K, fill: "#ddd5c4" });
+  lag("ellipse", { cx: CX, cy: CY, rx: R * .82, ry: R * .82 * K, fill: "none", stroke: "#c2b8a4", "stroke-width": .6 });
+  // Minuttmerke på ringen der mannen går: små prikkar, større kvart femte minutt
+  for (let i = 0; i < 60; i++) {
+    const [x, y] = pkt(i / 60 * 2 * Math.PI, R * .9), stor = i % 5 === 0;
+    lag("ellipse", { cx: x, cy: y, rx: stor ? 1.3 : .55, ry: (stor ? 1.3 : .55) * K, fill: stor ? "#9c9180" : "#b9af9c" });
+  }
+  // Romartal for timane, mindre og flatare lengst borte (perspektiv)
+  const ROMAR = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  ROMAR.forEach((t, i) => {
+    const v = i / 12 * 2 * Math.PI, [x, y] = pkt(v, R * .71), djup = .8 + .25 * (1 - Math.cos(v)) / 2;
+    const e = lag("text", { class: "romar", x: 0, y: 0, "font-size": 8.5 * djup,
+                            transform: `translate(${x} ${y}) scale(1 ${K + .18})` });
+    e.textContent = t;
+  });
+  // Skuggane (under visaren og mannen)
+  const timeskugge = lag("polygon", { fill: "rgba(40,30,20,.32)" });
+  const mannskugge = lag("line", { stroke: "rgba(40,30,20,.32)", "stroke-width": 4, "stroke-linecap": "round" });
+  // Visaren midt på: ein trekant som står opp, med eggen mot XII
+  const visar = lag("polygon", { fill: "#6e5a44", points: `${CX},${CY - 34} ${CX - 2},${CY + 1.4} ${CX + 2},${CY + 1.4}` });
+  lag("ellipse", { cx: CX, cy: CY + 1, rx: 4, ry: 4 * K, fill: "#6e5a44" });
+  // Mannen: hovud, kropp, armar og bein. Teikna med føtene i (0,0), om lag 30 einingar høg,
+  // skalert etter kor nær han står.
+  const mann = lag("g", {});
+  const strek = (b) => ({ stroke: "#2b2620", "stroke-linecap": "round", "stroke-width": b, fill: "none" });
+  const beinV = lag("line", { x1: -.9, y1: -13, x2: -2, y2: 0, ...strek(3) }, mann);
+  const beinH = lag("line", { x1: .9, y1: -13, x2: 2, y2: 0, ...strek(3) }, mann);
+  lag("path", { d: "M-3.4,-24 Q0,-26 3.4,-24 L3,-12 Q0,-11 -3,-12 Z", fill: "#3f5a6b" }, mann);   // jakke
+  const armV = lag("line", { x1: -3.2, y1: -23, x2: -4.2, y2: -14, ...strek(2.2) }, mann);
+  const armH = lag("line", { x1: 3.2, y1: -23, x2: 4.2, y2: -14, ...strek(2.2) }, mann);
+  lag("circle", { cx: 0, cy: -28.6, r: 3.4, fill: "#2b2620" }, mann);                              // hovud
+  lag("path", { d: "M-4.4,-30 Q0,-36 4.4,-30 Z", fill: "#a4562f" }, mann);                         // lue
+
+  const teikn = () => {
+    const d = no(), h = d.getHours() % 12, m = d.getMinutes(), s = d.getSeconds() + d.getMilliseconds() / 1000;
+    // Timeskuggen: frå visaren mot timen (med minutta, så han glir)
+    const vt = (h + m / 60) / 12 * 2 * Math.PI, [tx, ty] = pkt(vt, R * .6);
+    const [nx, ny] = [Math.cos(vt), Math.sin(vt) * K];      // vinkelrett på skuggen, for breidda
+    timeskugge.setAttribute("points", `${CX + 3.4 * nx},${CY + 3.4 * ny} ${tx},${ty} ${CX - 3.4 * nx},${CY - 3.4 * ny}`);
+    // Mannen står på ringen der minuttet er, og tek eit lite steg kvart sekund
+    const vm = (m + s / 60) / 60 * 2 * Math.PI, [mx, my] = pkt(vm, R * .9), djup = .8 + .35 * (1 - Math.cos(vm)) / 2;
+    mann.setAttribute("transform", `translate(${mx} ${my}) scale(${djup})`);
+    const steg = Math.sin(s * Math.PI) * 3;                 // eitt steg i sekundet
+    beinV.setAttribute("x2", -1 - steg); beinH.setAttribute("x2", 1 + steg);
+    armV.setAttribute("x2", -3.6 + steg * .8); armH.setAttribute("x2", 3.6 - steg * .8);
+    // Skuggen til mannen: same retning som timeskuggen, lengd etter kor høg han er
+    const l = 24 * djup;
+    mannskugge.setAttribute("x1", mx); mannskugge.setAttribute("y1", my);
+    mannskugge.setAttribute("x2", mx + l * Math.sin(vt)); mannskugge.setAttribute("y2", my - l * K * Math.cos(vt));
+    // Står mannen bak visaren (lengst borte), skal visaren teiknast framfor han
+    if (my < CY) svg.insertBefore(mann, visar); else svg.append(mann);
+  };
+  teikn();
+  let sist = 0;
+  (function løkke(t) { if (t - sist > 50) { sist = t; teikn(); } requestAnimationFrame(løkke); })(0);
+}
+
 // Gnomonklokka. Kvar del er ei liste over kvadrat [x, y, side] i einingar, i den rekkjefølgja dei blir fylte.
 // Timar: 8 × 3 store (side 4). Minutt: ei L rundt timane, armen til høgre (2 × 6) og armen under (16 × 3), side 2.
 // Sekund: hjørnet L-en lèt stå att (4 × 6) og stripa heilt til høgre (2 × 18), side 1.

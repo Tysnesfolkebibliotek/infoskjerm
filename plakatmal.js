@@ -69,6 +69,7 @@ const KLOKKESTILAR = {
   dognet:   { namn: "Dag og natt",    skildring: "lys om dagen, mørk om kvelden" },
   polar:    { namn: "Polar",          skildring: "klassisk polarklokke med tekst langs banda" },
   gnomon:   { namn: "Gnomon",         skildring: "kvadrat i L-former som blir fylte gjennom døgnet" },
+  solur:    { namn: "Solur",          skildring: "skuggen viser timen, mannen minutta" },
 };
 const plakatside = h => PLAKATSIDER[new URLSearchParams(h).get("side")] || null;
 // Namnet på ei plakatside, med stilen: «Klokke, vêr og ferje (Klassisk)»
