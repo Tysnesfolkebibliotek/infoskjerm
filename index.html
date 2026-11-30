@@ -1350,8 +1350,7 @@ function startVisning(cfg) {
 
   // Nedteljinga byrjar full og tømmer seg, slik som hjulet på kanalsidene på
   // tysnesbibliotek.no. Berre det valde symbolet blir animert.
-  function startFramdrift() {
-    const ms = SEK * 1000;
+  function startFramdrift(ms = SEK * 1000) {
     if (hjulAnim) hjulAnim.cancel();
     hjulAnim = null;
     if (TELJAR === "linje" || TELJAR === "botn")
@@ -1689,9 +1688,9 @@ function startVisning(cfg) {
     }
     if (runde === null) runde = nyRunde();
     if (!runde.length) return rundeFerdig();
-    startFramdrift();
     const n = runde.shift();
     if (n === 0) {
+      startFramdrift(Math.min(SEK, 8) * 1000);   // hjulet følgjer kor lenge pakken faktisk ristar
       // Før 1. desember: ein tilfeldig pakke ristar litt, så skjermen ikkje står heilt still
       const gåver = [...kalEl.querySelectorAll(".luke > .gave")];
       const g = gåver[Math.floor(Math.random() * gåver.length)];
@@ -1704,11 +1703,18 @@ function startVisning(cfg) {
     visLuke(n, n === dagens, kalRunde);
   }
 
+  // Tida for éi luke, ms: fram (1400), ev. pakke opp (2700), visast, tilbake (1300 + 400)
+  const lukeTid = (pakkUt, pakkInn) => {
+    const brukt = 1400 + (pakkUt ? 2700 : 0) + 1300 + 400;
+    return (pakkInn ? 1000 : 0) + brukt + Math.max(5000, SEK * 1000 - brukt);
+  };
   async function visLuke(n, pakkUt, r) {
     kalAktiv = true;
     const ferdig = () => r === kalRunde;
     const t = bokForLuke(n);
     let l = lukeEl.get(n);
+    // Hjulet går ned på nøyaktig så lang tid som denne luka tek, så det er tomt når neste luke byrjar
+    startFramdrift(lukeTid(pakkUt, pakkUt && dagensOpna));
     // Dagens luke er alt opna (andre runde): pakk henne inn att først
     if (pakkUt && dagensOpna) {
       dagensOpna = false; teiknLuke(n); l.classList.add("innpakka");
@@ -1758,7 +1764,7 @@ function startVisning(cfg) {
     avdelingFelt.textContent = lukeTekst;
     visBakteppe(t.omslag);
     const brukt = 1400 + (pakkUt ? 2700 : 0) + 1300 + 400;
-    await kalVent(Math.max(5000, SEK * 1000 - brukt)); if (!ferdig()) return;
+    await kalVent(Math.max(5000, SEK * 1000 - brukt));   // same utrekning som lukeTid if (!ferdig()) return;
     // Tilbake til plassen sin i kalenderen, no som opna luke
     boks.classList.remove("synleg");
     if (pakkUt) dagensOpna = true;
