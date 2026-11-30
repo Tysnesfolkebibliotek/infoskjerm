@@ -4057,6 +4057,8 @@ function startByggjar(startCfg) {
           $("liktenamn").value = m.title || "";
           $("liktebilete").value = m.coverImage || ((w.publications || []).find(p => p.coverImage) || {}).coverImage || "";
           if (!tittelFør || tittelFør === STANDARD.tittel || tittelFør.startsWith("Likte du")) skjema.elements.tittel.value = `Likte du ${m.title}?`;
+          // Underteksten blir «Prøv denne:» om han er tom (kan endrast som vanleg)
+          if (!skjema.elements.namn.value.trim()) skjema.elements.namn.value = "Prøv denne:";
           treffliste.replaceChildren(); status.textContent = "";
           teiknLikte(w); oppdater(true);
         });
