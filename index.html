@@ -359,7 +359,10 @@
   .utvaltreff, .utvalliste { list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
   .utvaltreff li, .utvalliste li { display: flex; gap: 10px; align-items: center; padding: 6px; border: 1px solid var(--b-strek); border-radius: 8px; background: var(--b-flate); }
   .utvaltreff img, .utvalliste img, .utval-utan { width: 34px; height: 50px; object-fit: cover; border-radius: 3px; flex: none; background: var(--b-strek); }
-  .utval-tekst { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.3; }
+  /* Knappane ligg i eigen boks; er det for trongt, glid dei ned på ei eiga line under teksten */
+  .utvaltreff li, .utvalliste li { flex-wrap: wrap; row-gap: 6px; }
+  .utval-tekst { flex: 1 1 150px; min-width: 0; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; }
+  .utval-knappar { display: flex; gap: 6px; flex: none; margin-left: auto; }
   .utval-tekst b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .utval-tekst span { color: var(--b-dempa); }
   /* Kritikarfavorittar: omtalefelta under boka i lista */
@@ -3771,7 +3774,8 @@ function startByggjar(startCfg) {
     const u = document.createElement("span");
     u.textContent = [snuNamn(forfattarFrå(d)), ((d.bsdc_date || "").match(/\d{4}/) || [""])[0]].filter(Boolean).join(" · ");
     tekst.append(t, u);
-    li.append(bilete, tekst, ...knappar);
+    const k = document.createElement("div"); k.className = "utval-knappar"; k.append(...knappar);
+    li.append(bilete, tekst, k);
     return li;
   }
   function knapp(tekst, tittel, fn) {
@@ -3797,13 +3801,13 @@ function startByggjar(startCfg) {
         const vinn = vinnarar().includes(id);
         const v = knapp(vinn ? "★ Vinnar" : "☆ Vinnar", vinn ? "Ta bort vinnarmerket" : "Gje boka merket «Vinner»", () => setjVinnar(id, !vinn));
         if (vinn) v.classList.remove("sekundær");
-        rad.insertBefore(v, rad.querySelector("button"));
+        rad.querySelector(".utval-knappar").prepend(v);
       }
       if (erKritikk()) {
         const o = omtalar()[id], open = opneOmtalar.has(id);
         const b = knapp(open ? "Lukk" : o ? "✎ Sitat" : "+ Sitat", open ? "Lukk sitatfelta" : "Sitat, terningkast og kvar det kjem frå",
           () => { if (open) opneOmtalar.delete(id); else opneOmtalar.add(id); teiknUtval(); });
-        rad.insertBefore(b, rad.querySelector("button"));
+        rad.querySelector(".utval-knappar").prepend(b);
         if (o && !open) {
           const u = rad.querySelector(".utval-tekst span");
           u.textContent += " · " + [o.t ? `Terningkast ${o.t}` : "", o.s ? "sitat" : "", o.m || ""].filter(Boolean).join(", ");
@@ -4015,7 +4019,8 @@ function startByggjar(startCfg) {
     const u = document.createElement("span");
     u.textContent = [(m.authors || []).join(", "), m.originalYear].filter(Boolean).join(" · ");
     tekst.append(t, u);
-    li.append(bilete, tekst, ...knappar);
+    const k = document.createElement("div"); k.className = "utval-knappar"; k.append(...knappar);
+    li.append(bilete, tekst, k);
     return li;
   }
   function teiknLikte(w) {
