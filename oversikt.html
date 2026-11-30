@@ -339,6 +339,7 @@ const SKJERMAR = [
   { nøkkel: "skjerm2", maskin: "tysnes-infoskjerm-2", namn: "Skjerm 2", kva: "tysnes-infoskjerm-2" },
 ];
 const NAMN_NØKKEL = "_skjermnamn";
+const BEGGE = "begge";   // skjermvalet for nye sider som skal på alle skjermane
 // Visingsnamn og skildring for ein skjerm (eigne om dei finst, elles standard)
 function skjermInfo(lk) {
   const sk = SKJERMAR.find(x => x.nøkkel === skjermFor(lk));
@@ -567,6 +568,15 @@ function fråByggjaren() {
   if (!p.has("url") || !p.has("skjerm")) return;
   history.replaceState(null, "", location.pathname + location.search);
   const skjerm = p.get("skjerm"), url = p.get("url");
+  // Første plakat i ein ny plakatkarusell som skal på begge skjermane
+  if (skjerm === BEGGE && p.get("endre") === "ny" && p.get("plakat") === "ny") {
+    const namn = p.get("namn") || "Plakatar";
+    for (const x of SKJERMAR) (oppsett[x.nøkkel] || (oppsett[x.nøkkel] = [])).push({ namn, url: lagPk({ sek: 20, plakatar: [plakatHash(url)] }), sekund: 20 });
+    const lk0 = SKJERMAR[0].nøkkel;
+    open = { lk: lk0, i: oppsett[lk0].length - 1 }; teikn();
+    oppdaterStatus(`Plakatkarusellen «${namn}» er lagd til nedst på begge skjermane med den nye plakaten. Klikk Lagre. Fleire plakatar må leggjast til på kvar skjerm for seg.`);
+    return;
+  }
   if (!oppsett[skjerm]) return;
   // Første plakat i ein ny plakatkarusell
   if (p.get("endre") === "ny" && p.get("plakat") === "ny") {
@@ -907,7 +917,9 @@ function skjema(s, lk, i) {
       el("div", {}, el("label", { for: "f-namn" }, "Namn (blir ikkje vist på skjermen)"),
         el("input", { type: "text", id: "f-namn", value: s.namn || "", placeholder: "Til dømes Vinterbøker" })),
       el("div", {}, el("label", { for: "f-skjerm" }, "Skjerm"),
-        el("select", { id: "f-skjerm" }, ...SKJERMAR.map(x => { const o = new Option(skjermInfo(x.nøkkel).namn, x.nøkkel); o.selected = x.nøkkel === skjermFor(lk); return o; })))),
+        el("select", { id: "f-skjerm" }, ...SKJERMAR.map(x => { const o = new Option(skjermInfo(x.nøkkel).namn, x.nøkkel); o.selected = x.nøkkel === skjermFor(lk); return o; }),
+          // Ny side: kan leggjast på alle skjermane på ein gong (éin kopi per skjerm, uavhengige av kvarandre)
+          i < 0 && SKJERMAR.length > 1 ? new Option(SKJERMAR.length === 2 ? "Begge skjermane" : "Alle skjermane", BEGGE) : null))),
     erPlakatkarusell(s) ? pkBoks(s, lk, i) : null,
     erVideo(s) ? videoBoks(s, i) : null,
     // Lenkja blir berre vist for nettsider (t.d. kanalsider) og lokale filer; elles kjem ho frå byggjaren og ligg gøymd
@@ -1132,7 +1144,8 @@ function pkBoks(s, lk, i) {
     visSamandrag.textContent = `Visning: ${visTekst}, ${pk.sek} sek per plakat`;
     // Døme med dei ekte sidene på skjermen, så det er lett å sjå kva valet gjer
     if (f && !f.dataset.pkLytt) { f.dataset.pkLytt = "1"; f.querySelector("#f-skjerm").addEventListener("change", teiknPk); f.querySelector("#f-prio").addEventListener("change", teiknPk); }
-    const skjermLk = f ? f.querySelector("#f-skjerm").value : skjermFor(lk);
+    const skjermVal = f ? f.querySelector("#f-skjerm").value : skjermFor(lk);
+    const skjermLk = skjermVal === BEGGE ? SKJERMAR[0].nøkkel : skjermVal;
     const sider = aktuelle((oppsett[skjermLk] || []).filter(x => x !== s && !x.mellom)).map(x => x.namn || "side");
     const plak = pk.plakatar.filter(h => !tilDatoAv(h) || tilDatoAv(h) >= no).map(plakatNamn);
     if (!plak.length) døme.textContent = "";
@@ -1419,6 +1432,14 @@ function brukSkjema(f, gammal, lk, i) {
   const nySkjerm = f.querySelector("#f-skjerm").value;
   const tilLk = nySkjerm === skjermFor(lk) ? lk : (lk === skjermFor(lk) ? nySkjerm : AV(nySkjerm));
   if (tilLk !== lk && i >= 0 && lk === skjermFor(lk) && oppsett[lk].length <= 1) return feil("Minst éi side må vere publisert på kvar skjerm, så denne kan ikkje flyttast.");
+  if (i < 0 && nySkjerm === BEGGE) {
+    // Éin kopi på kvar skjerm. Kvar kopi er eit eige objekt, så dei kan endrast kvar for seg seinare.
+    for (const x of SKJERMAR) (oppsett[x.nøkkel] || (oppsett[x.nøkkel] = [])).push(JSON.parse(JSON.stringify(ny)));
+    open = null;
+    teikn();
+    oppdaterStatus(`«${ny.namn}» er lagd til på ${SKJERMAR.length === 2 ? "begge skjermane" : "alle skjermane"}.`);
+    return true;
+  }
   if (i < 0) (oppsett[tilLk] || (oppsett[tilLk] = [])).push(ny);
   else if (tilLk === lk) oppsett[lk][i] = ny;
   else { oppsett[lk][i] = ny; flyttSide({ lk, i }, { lk: tilLk }); return true; }
