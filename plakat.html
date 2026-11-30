@@ -296,17 +296,17 @@
 <!-- ======================= BYGGJAREN ======================= -->
 <div class="b-ramme" id="byggjar" hidden>
   <form class="b-skjema" id="skjema" autocomplete="off" onsubmit="return false">
-    <h1>Plakatbyggjar</h1>
-    <p class="intro">Plakatar for digitale tenester. Vel ei teneste for å få teksten og lenkja ferdig utfylte.</p>
+    <h1 id="byggjartittel">Plakatbyggjar</h1>
+    <p class="intro" id="byggjarintro">Plakatar for digitale tenester. Vel ei teneste for å få teksten og lenkja ferdig utfylte.</p>
 
-    <label class="felt"><span>Mal</span><select id="mal" name="mal"></select></label>
+    <label class="felt" id="malfelt"><span>Mal</span><select id="mal" name="mal"></select></label>
     <div class="malboks" id="malboks" hidden>
       <div id="malhjelp"></div>
       <button type="button" class="knapp sekundær" id="lagremal">Lagre som standard</button>
       <div id="malstatus" style="margin-top:6px"></div>
     </div>
 
-    <div class="del" id="klokkedel" hidden><h2>Klokke, vêr og ferje</h2>
+    <div class="del" id="klokkedel" hidden>
       <details class="hjelpknapp"><summary title="Forklaring" aria-label="Forklaring">?</summary><p class="hjelp">Klokkesida hentar opningstid, vêr, ferje og farevarsel av seg sjølv. Boksar som ikkje har noko å vise, blir borte (skuletimane utanom skuletida, farevarsel når det ikkje er noko). Blir det for trongt, blir sida tettare, og «Fødd i dag» fell bort først.</p><p class="hjelp" style="margin-top:6px">Tips: set prioriteten til «Høg» på oversikta, så kjem klokka mellom kvar av dei andre sidene. 20–30 sekund passar.</p></details>
       <label class="felt"><span>Stil</span><select id="kstil"></select></label>
       <label class="felt"><span>Visning</span><select id="kvisning">
@@ -359,7 +359,7 @@
     </div>
 
     <div class="b-lenkje">
-      <div class="etikett">Lenkje til plakaten</div>
+      <div class="etikett" id="lenkjeetikett">Lenkje til plakaten</div>
       <code id="lenkjefelt"></code>
       <div class="knappar">
         <button type="button" class="knapp sekundær" id="kopier">Kopier lenkje</button>
@@ -907,7 +907,11 @@ async function startByggjar() {
   mal.append(andre);
   // Sider som klokka: eiga side med eigne val, ikkje ein plakat
   const sider = document.createElement("optgroup"); sider.label = "Sider";
-  sider.append(new Option("Klokke, vêr og ferje", "klokke"));
+  // Klokka har eigen inngang i menyen (Klokke), så ho står ikkje i mallista for plakatar
+  const klokkeVal = new Option("Klokke, vêr og ferje", "klokke");
+  klokkeVal.hidden = true;
+  sider.append(klokkeVal);
+  sider.hidden = true;
   mal.append(sider);
   const erKlokke = () => mal.value === "klokke";
   const KLOKKEBOKSAR = ["ope", "skule", "ver", "sol", "ferje", "fare", "dag", "avvik"];
@@ -1070,6 +1074,13 @@ async function startByggjar() {
     const klokke = erKlokke();
     for (const id of ["innhalddel", "qrdel", "utsjanaddel"]) $(id).hidden = klokke;
     $("klokkedel").hidden = !klokke;
+    // Klokka er ein eigen byggjar: eigen tittel, og inga malliste
+    $("malfelt").hidden = klokke;
+    $("byggjartittel").textContent = klokke ? "Klokke" : "Plakatbyggjar";
+    $("byggjarintro").textContent = klokke ? "Klokke, opningstid, vêr og ferje. Alt blir henta av seg sjølv – du vel berre stil og kva som skal visast."
+      : "Plakatar for digitale tenester. Vel ei teneste for å få teksten og lenkja ferdig utfylte.";
+    document.title = klokke ? "Klokke" : "Plakatbyggjar";
+    $("lenkjeetikett").textContent = klokke ? "Lenkje til klokka" : "Lenkje til plakaten";
     if (klokke) {
       $("kv-sol").disabled = !$("kv-ver").checked;
       $("malboks").hidden = true;

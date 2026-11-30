@@ -879,7 +879,7 @@ function fleireKnappar(s, lk, i) {
   if (i < 0) return null;
   const av = lk !== skjermFor(lk);
   return el("div", { class: "knappar fleire" },
-    erKarusell(s) || erPlakat(s) ? el("button", { type: "button", title: `Opne ${erPlakat(s) ? "plakaten i plakatbyggjaren" : "karusellen i byggjaren"}. Du kjem tilbake hit etterpå.`, onclick: () => { location.href = tilByggjaren(s, lk, i); } }, erPlakat(s) ? "Endre plakaten i byggjaren" : "Endre bøkene og utsjånaden i byggjaren") : null,
+    erKarusell(s) || erPlakat(s) ? el("button", { type: "button", title: `Opne ${/klokke\.html#/.test(s.url) ? "klokka i klokkebyggjaren" : erPlakat(s) ? "plakaten i plakatbyggjaren" : "karusellen i byggjaren"}. Du kjem tilbake hit etterpå.`, onclick: () => { location.href = tilByggjaren(s, lk, i); } }, /klokke\.html#/.test(s.url) ? "Endre klokka" : erPlakat(s) ? "Endre plakaten i byggjaren" : "Endre bøkene og utsjånaden i byggjaren") : null,
     av ? null : el("button", { type: "button", title: "Ta sida av skjermen, men ta vare på henne", onclick: () => avpubliser(lk, i) }, "Avpubliser"),
     el("button", { type: "button", class: "fare", onclick: () => slett(lk, i) }, "Slett"));
 }
