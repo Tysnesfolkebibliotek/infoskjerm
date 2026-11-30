@@ -129,9 +129,6 @@
   .leggtil { margin-top: 10px; width: 100%; border-style: dashed; padding: 8px; }
   /* Skjema for éi side */
   .skjema { padding: 16px 18px 18px; border-top: 1px solid var(--strek); background: var(--a-flate2); display: grid; gap: 12px; }
-  .nyside { margin-top: 14px; background: var(--flate); border: 1px solid var(--aksent); border-radius: 12px; overflow: hidden; }
-  .nyside > .skjema { border-top: 0; }
-  .nyside .nytittel { padding: 12px 18px 0; font-weight: 600; background: var(--a-flate2); }
   .skjema label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 3px; }
   .skjema select, .skjema input[type=text], .skjema input[type=url], .skjema input[type=number], .skjema input[type=date], .skjema input[type=time] {
     width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--strek); border-radius: 7px; background: var(--flate); color: var(--tekst); }
@@ -206,7 +203,7 @@
   dialog.paaminning p { margin: 0 0 16px; }
   dialog.paaminning .knappar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   /* Video: vindauget frå «+ Lag nytt ▾» og boksen i skjemaet */
-  dialog.videodialog { max-width: 560px; width: calc(100% - 32px); }
+  dialog.videodialog { max-width: 640px; width: calc(100% - 32px); }
   dialog.videodialog .linje { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   dialog.videodialog .knappar { justify-content: flex-start; }
   .videoboks { display: grid; gap: 8px; }
@@ -310,8 +307,9 @@
   </div>
 </dialog>
 
+<!-- Felles vindauge for alt nytt som blir laga på oversikta (video, plakatkarusell, nettside, side frå byggjaren) -->
 <dialog class="paaminning videodialog" id="videodialog">
-  <div class="linje"><h2>Ny video</h2><button type="button" onclick="this.closest('dialog').close()">Lukk</button></div>
+  <div class="linje"><h2 id="nytittel">Ny video</h2><button type="button" onclick="this.closest('dialog').close()">Lukk</button></div>
   <div id="videoinnhald"></div>
 </dialog>
 
@@ -602,8 +600,7 @@ function fråByggjaren() {
   }
   nyFørehand = { namn: p.get("tittel") || "", url, sekund: Number(p.get("sekund")) || 180 };
   open = { lk: skjerm, i: -1 }; teikn();
-  oppdaterStatus((/plakat\.html/.test(url) ? "Plakaten" : "Karusellen") + " frå byggjaren er fylt ut nedst på skjermen. Legg til tidspunkt om du vil, klikk «Legg til» og så Lagre nedst.");
-  setTimeout(() => { const f = document.getElementById("f-namn"); if (f) { f.scrollIntoView({ block: "center" }); f.focus(); } }, 50);
+  setTimeout(() => { const f = document.getElementById("f-namn"); if (f) f.focus(); }, 50);
 }
 
 // ---- Teikning ------------------------------------------------------------
@@ -732,7 +729,6 @@ function teikn() {
       avgruppe.open = visAlle || (open && open.lk === AV(lk)) || avOpne.has(lk);
       avgruppe.addEventListener("toggle", () => { if (avgruppe.open) avOpne.add(lk); else avOpne.delete(lk); });
     }
-    const nyOpen = erOpenFor(lk, -1);
     // Er det ingen avpubliserte, kan ein likevel dra ei side hit for å avpublisere henne
     if (!avgruppe) avgruppe = slippMål(el("div", { class: "avslipp" }, "Dra ei side hit for å avpublisere henne"), AV(lk));
     slippMål(liste, lk);
@@ -747,10 +743,29 @@ function teikn() {
       kunneGøymast ? el("p", { class: "gøymde" }, `Viser òg ${kunneGøymast} ${kunneGøymast === 1 ? "side som" : "sider som"} ikkje skal visast dei neste sju dagane. `,
         el("button", { type: "button", onclick: () => { $("visalle").checked = false; lagreFilter(); teikn(); } }, kunneGøymast === 1 ? "Gøym henne" : "Gøym dei")) : null,
       // Nye sider kjem frå «+ Lag nytt ▾» øvst (eller frå byggjarane)
-      nyOpen ? el("div", { class: "nyside" }, el("div", { class: "nytittel" }, "Ny side"), skjema(nyFørehand || { namn: "", url: "", sekund: 180 }, lk, -1)) : null,
       avgruppe));
   }
+  nyttVindauge();
   oppdaterStatus();
+}
+
+// Ny side (open.i === -1) blir vist i det felles vindauget, ikkje nedst i lista.
+// Vindauget blir fylt éin gong, så det ein har skrive ikkje forsvinn når lista blir teikna på nytt.
+let vindaugeFor = null;   // "ny" når vindauget viser ei ny side, "video" når det viser ny video
+function nyttVindauge() {
+  const d = $("videodialog");
+  const ny = open && open.i === -1;
+  if (ny && vindaugeFor !== "ny") {
+    const s = nyFørehand || { namn: "", url: "", sekund: 180 };
+    $("nytittel").textContent = erPlakatkarusell(s) ? "Ny plakatkarusell" : erNettside(s) ? "Ny nettside"
+      : erPlakat(s) ? "Ny plakat" : erKarusell(s) ? "Ny karusell" : "Ny side";
+    $("videoinnhald").replaceChildren(skjema(s, open.lk, -1));
+    vindaugeFor = "ny";
+    if (!d.open) d.showModal();
+  } else if (!ny && vindaugeFor === "ny") {
+    vindaugeFor = null;
+    if (d.open) d.close();
+  }
 }
 const avOpne = new Set();
 
@@ -1286,13 +1301,22 @@ const hentTema = () => temaLasting || (temaLasting = new Promise(ok => {
 function opneVideo() {
   open = null; teikn();
   const d = $("videodialog");
+  $("nytittel").textContent = "Ny video";
+  vindaugeFor = "video";
   const f = skjema({ namn: "", url: lagVideo({ fil: "", tema: "kveld" }), sekund: 0 }, "skjerm1", -1);
   $("videoinnhald").replaceChildren(...[
     lesNøkkel() ? null : el("p", { class: "videoåtvar stopp" }, "For å laste opp video treng du tilgangsnøkkelen (under Innstillingar nedst på oversikta)."),
     f].filter(Boolean));
   d.showModal();
 }
-$("videodialog").addEventListener("close", () => $("videoinnhald").replaceChildren());
+// Lukk, Esc eller Avbryt: tøm vindauget, og er det ei ny side, lat skjemaet att
+$("videodialog").addEventListener("close", () => {
+  if ($("videodialog").open) return;   // «close» kjem litt etterpå; er vindauget alt opna på nytt, rør det ikkje
+  $("videoinnhald").replaceChildren();
+  const varNy = vindaugeFor === "ny";
+  vindaugeFor = null;
+  if (varNy && open && open.i === -1) { open = null; nyFørehand = null; teikn(); }
+});
 
 // Filnamn til repoet: små bokstavar, æøå skrivne om, berre a–z, 0–9 og bindestrek
 const filnamn = t => String(t).toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "aa")
@@ -2048,15 +2072,13 @@ document.addEventListener("lag-nytt", e => {
   if (e.detail === "nettside" && oppsett) {
     nyFørehand = { namn: "", url: "", sekund: 80, frisk: true, nettside: true };
     open = { lk: "skjerm1", i: -1 }; teikn();
-    oppdaterStatus("Ny nettside nedst på skjerm 1 (du kan velje skjerm 2 i skjemaet). Lim inn adressa, så «Legg til» og Lagre nedst.");
-    setTimeout(() => { const f = document.getElementById("f-url"); if (f) { f.scrollIntoView({ block: "center" }); f.focus(); } }, 50);
+    setTimeout(() => { const f = document.getElementById("f-url"); if (f) f.focus(); }, 50);
     return;
   }
   if (e.detail !== "plakatkarusell" || !oppsett) return;
   nyFørehand = { namn: "Plakatar", url: lagPk({ sek: 20, plakatar: [] }), sekund: 60 };
   open = { lk: "skjerm1", i: -1 }; teikn();
-  oppdaterStatus("Ny plakatkarusell nedst på skjerm 1 (du kan velje skjerm 2 i skjemaet). Kryss av plakatane du vil ha med, så «Legg til» og Lagre nedst.");
-  setTimeout(() => { const f = document.getElementById("f-namn"); if (f) { f.scrollIntoView({ block: "center" }); f.select(); } }, 50);
+  setTimeout(() => { const f = document.getElementById("f-namn"); if (f) f.select(); }, 50);
 });
 $("angre").addEventListener("click", () => { oppsett = JSON.parse(original); open = null; namnOpen = null; teikn(); });
 $("nokkellagre").addEventListener("click", () => {
