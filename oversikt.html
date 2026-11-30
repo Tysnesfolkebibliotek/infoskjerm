@@ -737,11 +737,15 @@ function teikn() {
     if (!avgruppe) avgruppe = slippMål(el("div", { class: "avslipp" }, "Dra ei side hit for å avpublisere henne"), AV(lk));
     slippMål(liste, lk);
     const gøymde = sider.length - synlege.length;
+    // Kor mange som hadde vore gøymde utan «Vis alle sider» – så ein ser korleis ein gøymer dei att
+    const kunneGøymast = visAlle ? sider.filter((s, i) => !(merke[i].snart || erOpenFor(lk, i))).length : 0;
     boks.append(el("section", { class: "skjerm" + (lk === aktivFane ? " aktiv" : ""), role: "tabpanel" },
       ...skjermHovud(lk),
       liste,
       gøymde ? el("p", { class: "gøymde" }, `${gøymde} ${gøymde === 1 ? "side er gøymd" : "sider er gøymde"} fordi ${gøymde === 1 ? "ho" : "dei"} ikkje skal visast dei neste sju dagane. `,
         el("button", { type: "button", onclick: () => { $("visalle").checked = true; lagreFilter(); teikn(); } }, "Vis alle")) : null,
+      kunneGøymast ? el("p", { class: "gøymde" }, `Viser òg ${kunneGøymast} ${kunneGøymast === 1 ? "side som" : "sider som"} ikkje skal visast dei neste sju dagane. `,
+        el("button", { type: "button", onclick: () => { $("visalle").checked = false; lagreFilter(); teikn(); } }, kunneGøymast === 1 ? "Gøym henne" : "Gøym dei")) : null,
       // Nye sider kjem frå «+ Lag nytt ▾» øvst (eller frå byggjarane)
       nyOpen ? el("div", { class: "nyside" }, el("div", { class: "nytittel" }, "Ny side"), skjema(nyFørehand || { namn: "", url: "", sekund: 180 }, lk, -1)) : null,
       avgruppe));
