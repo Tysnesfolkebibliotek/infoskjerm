@@ -915,7 +915,7 @@ const SERVER = "https://strdbib.bib.no";
 const AVD_NAMN = { tyfv: "For vaksne", tyfb: "For born og unge" };
 
 const STANDARD = {
-  kjelde: "sok", avd: "tyfv", lf: "0", sjanger: "", sjangermodus: "eitt", plass: "", emne: "", emnemodus: "eitt", dewey: "", serie: "", ccl: "", rekkje: "tilfeldig",
+  kjelde: "sok", avd: "tyfv", lf: "", sjanger: "", sjangermodus: "eitt", plass: "", emne: "", emnemodus: "eitt", dewey: "", serie: "", ccl: "", rekkje: "tilfeldig",
   omslag: "1", hylla: "1", perforf: "1", utan: "magasin, nærmag", antal: "40",
   aarfra: "", aartil: "", aarsiste: "", alder: "", spraak: "", alle: "0", titlar: "", kulturfond: "0",
   brage: "0", vinnarar: "",   // Brageprisen-merke på omslaga, og tittelnummera til vinnarane
@@ -923,7 +923,7 @@ const STANDARD = {
   omtalar: "",  // Handplukka: sitat, terningkast og kjelde per bok, som JSON {tittelnr: {s, t, m}}
   liste: "",       // Handplukka: id til ei bokliste på tysnesbibliotek.no (tomt = eigne val i «titlar»)
   listetekst: "0", // Boklista: vis teksten biblioteket har skrive om kvar bok («teaser»)
-  tittel: "Frå hylla", tema: "kveld", skrift: "standard", bakgrunn: "", overgang: "", visning: "", fart: "", teljar: "", namn: "", sek: "20", oppdater: "360", omtale: "1",
+  tittel: "Frå hylla", tema: "sand", skrift: "standard", bakgrunn: "", overgang: "", visning: "", fart: "", teljar: "", namn: "", sek: "20", oppdater: "360", omtale: "1",
   likte: "", liktenamn: "", liktebilete: "", appell: "", appellmodus: "eitt", merkelapp: "0",
   omtalelengd: "",  // tal teikn i omtalen; tomt = standard (220). Brukt av skule.html
   aldermodus: "",   // "yngst": den yngste aldersgruppa til boka må vere ei av dei valde (brukt av skule.html)
@@ -978,7 +978,7 @@ const MALAR = {
   nyheiter: { kjelde: "nyaste", avd: "tyfv,tyfb", lf: "", sjanger: "", plass: "", emne: "", emnemodus: "eitt", ccl: "", rekkje: "tilfeldig",
               omslag: "1", hylla: "0", perforf: "0", utan: "", antal: "20", aarfra: "", aartil: "", alder: "", alle: "0",
               tittel: "Nyheiter", tema: "kveld", namn: "", sek: "20", oppdater: "720", omtale: "1" },
-  sakprosa: { ...STANDARD },
+  sakprosa: { ...STANDARD, lf: "0" },   // standarden er «Alle», men sakprosa-malen skal ha sakprosa
   fantasy:  { kjelde: "sok", avd: "tyfb", lf: "1", sjanger: "Fantasy", plass: "", emne: "", emnemodus: "eitt", ccl: "", rekkje: "tilfeldig",
               omslag: "1", hylla: "1", perforf: "1", utan: "magasin, nærmag", antal: "30", aarfra: "", aartil: "", alder: "", alle: "0",
               tittel: "Fantasy", tema: "kveld", namn: "For born og unge", sek: "20", oppdater: "360", omtale: "1" },
