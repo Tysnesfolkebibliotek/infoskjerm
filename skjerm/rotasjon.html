@@ -201,20 +201,35 @@ async function svarar(url) {
 let SIDER = [], rammer = [], aktivJSON = "", aktivRamme = null;
 let ALLE = null;   // heile oppsettet for skjermen, før tidsstyringa er brukt
 let nyHenta = false;
+let reserveSidan = 0;   // når vi gjekk over til reserven
+const MIN_PÅ_RESERVE_MS = 60000;   // prøv ikkje oppsettet igjen før det har gått så lenge
 
-function byggRammer(sider) {
+// Kva som gjer ei side til «same side»: adressa (og om ho skal lastast frisk).
+// Namn, sekund og tidsstyring kan endrast utan at sida må lastast på nytt.
+const rammenøkkel = s => (s.lokal ? "lokal:" + s.lokal : s.url) + (s.frisk ? " frisk" : "");
+
+function byggRammer(sider, gamle = []) {
+  // Sider som også stod i det førre oppsettet, får behalde ramma si, så dei
+  // ikkje blir lasta på nytt og held fram der dei slapp.
+  const ledige = new Map();
+  for (const f of gamle) if (f.dataset.nokkel && !ledige.has(f.dataset.nokkel)) ledige.set(f.dataset.nokkel, f);
   // Ei side som står fleire gonger (plakatkarusell «mellom kvar side»), får
   // same ramme kvar gong, så ho held fram der ho slapp.
   const sett = new Map();
   return sider.map(side => {
-    if (sett.has(side)) return sett.get(side);
-    const f = document.createElement("iframe");
-    sett.set(side, f);
-    // Lokale sider blir lasta med ein gong. Nettsider blir lasta når dei skal
-    // visast første gong, så vi kan sjekke at nettet er oppe først.
-    f.src = side.lokal ? side.lokal : "about:blank";
-    f.dataset.lasta = side.lokal ? "1" : "";
-    document.body.append(f);
+    const k = rammenøkkel(side);
+    if (sett.has(k)) return sett.get(k);
+    let f = ledige.get(k);
+    if (!f) {
+      f = document.createElement("iframe");
+      f.dataset.nokkel = k;
+      // Lokale sider blir lasta med ein gong. Nettsider blir lasta når dei skal
+      // visast første gong, så vi kan sjekke at nettet er oppe først.
+      f.src = side.lokal ? side.lokal : "about:blank";
+      f.dataset.lasta = side.lokal ? "1" : "";
+      document.body.append(f);
+    }
+    sett.set(k, f);
     return f;
   });
 }
@@ -223,10 +238,10 @@ function bytOppsett(sider, json) {
   const gamle = rammer;
   SIDER = sider;
   aktivJSON = json;
-  rammer = byggRammer(sider);
+  rammer = byggRammer(sider, gamle);
   oppdaterStatus();
-  // Dei gamle rammene blir fjerna når den nye sida har tona inn.
-  setTimeout(() => gamle.forEach(r => r !== aktivRamme && r.remove()), OVERTONING_MS + 500);
+  // Dei gamle rammene som ikkje er med lenger, blir fjerna når den nye sida har tona inn.
+  setTimeout(() => gamle.forEach(r => r !== aktivRamme && !rammer.includes(r) && r.remove()), OVERTONING_MS + 500);
 }
 
 // Nyheiter-sida (index.html) kan ta pause når ho ikkje blir vist, så ho
@@ -281,7 +296,9 @@ async function vis(n) {
   if (n === 0) {
     runde++;
     // På reserven (ingen sider svarte) blir vi verande til nettet er tilbake
-    if (ALLE && (aktivJSON !== "reserve" || nyHenta)) {
+    // Er oppsettet nåbart, men ikkje sidene, ville vi elles hoppa fram og tilbake
+    // mellom reserven og oppsettet i full fart (og laga nye rammer kvar gong).
+    if (ALLE && (aktivJSON !== "reserve" || (nyHenta && Date.now() - reserveSidan > MIN_PÅ_RESERVE_MS))) {
       const sider = flett(aktuelle(ALLE)), json = JSON.stringify(sider);
       if (json !== aktivJSON) bytOppsett(sider, json);
     }
@@ -305,16 +322,18 @@ async function vis(n) {
     return vis(m);
   }
 
-  // Nettsider blir sjekka før dei blir viste. Svarar dei ikkje, hoppar vi
-  // over dei, og den førre sida blir ståande.
-  if (erNett(side)) {
+  // Nettsider blir sjekka før dei blir lasta. Svarar dei ikkje, hoppar vi
+  // over dei, og den førre sida blir ståande. Ei side som alt er lasta, har
+  // det ho treng (t.d. lagra boklister) og blir vist utan sjekk, så eit kort
+  // wifi-brot ikkje sender skjermen over til reserven.
+  if (erNett(side) && (side.frisk || !r.dataset.lasta)) {
     if (!(await svarar(side.url))) {
       hoppaOver++;
       // Svarar ingen av sidene, går vi over til reserven.
       if (hoppaOver >= SIDER.length) {
         hoppaOver = 0;
         const json = "reserve";
-        if (aktivJSON !== json) { bytOppsett(RESERVE[NAMN] || RESERVE.skjerm2, json); return vis(0); }
+        if (aktivJSON !== json) { reserveSidan = Date.now(); bytOppsett(RESERVE[NAMN] || RESERVE.skjerm2, json); return vis(0); }
         // Reserven svarar heller ikkje: vent litt før vi prøver igjen.
         return setTimeout(neste, 30000);
       }

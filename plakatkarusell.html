@@ -67,6 +67,17 @@ const ALLE = p.getAll("p").filter(Boolean);
 let rammer = [], n = -1, tidtakar = null, køyrer = false;
 let vistIRunden = 0;   // kor mange plakatar som er viste sidan rotasjonen sende «vis»
 
+// På skjermen hugsar karusellen den sist viste plakaten, så han held fram der
+// han slapp etter omstart eller nytt oppsett (elles kjem plakat 1 oftast).
+const kortHash = s => { let h = 5381; for (const c of s) h = (h * 33 + c.codePointAt(0)) >>> 0; return h.toString(36); };
+const SIST_LAGER = "plakatkarusell-sist:" + kortHash(ALLE.join("\n"));
+const rammeId = r => r.dataset.hash + "|" + (r.dataset.arr || "");
+function lagreSist(r) { if (I_ROTASJON) try { localStorage.setItem(SIST_LAGER, rammeId(r)); } catch (e) {} }
+function lesSist() {
+  if (!I_ROTASJON) return;
+  try { const i = rammer.findIndex(r => rammeId(r) === localStorage.getItem(SIST_LAGER)); if (i >= 0) n = i; } catch (e) {}
+}
+
 // ---- Malane (tenester.json) for plakatar som følgjer malen -----------------
 const MAL_LAGER = "infoskjerm-tenester";
 const MAL_KVART_MS = 10 * 60000;
@@ -121,6 +132,7 @@ function bygg() {
     return f;
   }));
   brukMalar();
+  lesSist();
 }
 const aktuelle = () => rammer.filter(r => gjeld(r.dataset.hash) && !r.dataset.borte);
 
@@ -164,6 +176,7 @@ function visNeste() {
     if (l.includes(r)) { neste = r; break; }
   }
   n = rammer.indexOf(neste);
+  lagreSist(neste);
   neste.dataset.slutt = Date.now() + SEK * 1000;
   neste.classList.add("synleg");
   send(neste, "vis", { sekund: SEK, att: SEK * 1000 });

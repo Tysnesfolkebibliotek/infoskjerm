@@ -699,6 +699,23 @@ function sideLinje(s, lk, i, { vist, merke, av, pos, synlege }) {
     linje, kalenderMerknad(s), erOpen ? skjema(s, lk, i) : null), lk, i);
 }
 
+// ---- Kor lang er ein runde? (same rekkjefølgje som i rotasjon.html) ------
+// Sider med høg prioritet kjem etter kvar av dei andre; låg prioritet annakvar runde.
+function rundeSek(sider, utanLåg) {
+  const sek = s => Number(s.sekund) || 0;
+  const mellom = sider.filter(s => s.mellom), andre = sider.filter(s => !s.mellom);
+  if (!andre.length) return mellom.reduce((t, s) => t + sek(s), 0);
+  return andre.reduce((t, s, k) => utanLåg && s.prioritet === "låg" ? t
+    : t + sek(s) + (mellom.length ? sek(mellom[k % mellom.length]) : 0), 0);
+}
+const minTekst = sek => sek < 90 ? `${Math.round(sek)} sek` : `${Math.round(sek / 60)} min`;
+function rundeLinje(sider) {
+  if (!sider.length) return null;
+  const alle = rundeSek(sider, false), kort = rundeSek(sider, true);
+  return el("p", { class: "gøymde", title: "Rekna ut frå sekunda på sidene som blir viste no. Karusellar utan bøker og sider som blir ferdige før tida (t.d. julekalenderen og plakatkarusellar) gjer runden kortare." },
+    `Ein runde tek no opptil om lag ${minTekst(alle)}` + (kort < alle ? ` (${minTekst(kort)} annakvar runde, utan sidene med låg prioritet).` : "."));
+}
+
 function teikn() {
   lukkMeir();
   const boks = $("skjermar");
@@ -748,6 +765,7 @@ function teikn() {
     boks.append(el("section", { class: "skjerm" + (lk === aktivFane ? " aktiv" : ""), role: "tabpanel" },
       ...skjermHovud(lk),
       liste,
+      rundeLinje([...no]),
       gøymde ? el("p", { class: "gøymde" }, `${gøymde} ${gøymde === 1 ? "side er gøymd" : "sider er gøymde"} fordi ${gøymde === 1 ? "ho" : "dei"} ikkje skal visast dei neste sju dagane. `,
         el("button", { type: "button", onclick: () => { $("visalle").checked = true; lagreFilter(); teikn(); } }, "Vis alle")) : null,
       kunneGøymast ? el("p", { class: "gøymde" }, `Viser òg ${kunneGøymast} ${kunneGøymast === 1 ? "side som" : "sider som"} ikkje skal visast dei neste sju dagane. `,
@@ -2131,7 +2149,9 @@ function visInnstillingar() { $("innstillingar").open = true; $("innstillingar")
 document.addEventListener("opne-innstillingar", visInnstillingar);
 
 hent().then(fråByggjaren).then(fråMenyen).catch(e => {
-  $("skjermar").replaceChildren(el("p", {}, "Fekk ikkje henta oppsettet frå GitHub: " + e.message + ". Prøv å laste sida på nytt."));
+  // Nettfeil («Failed to fetch» o.l.) kjem som TypeError
+  const grunn = e instanceof TypeError ? "fekk ikkje kontakt. Sjekk at du er på nett" : e.message;
+  $("skjermar").replaceChildren(el("p", {}, "Fekk ikkje henta oppsettet frå GitHub: " + grunn + ". Prøv å laste sida på nytt."));
 });
 </script>
 </body>

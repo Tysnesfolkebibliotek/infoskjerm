@@ -3594,7 +3594,8 @@ function startByggjar(startCfg) {
         + (m.nåddeGrense ? (m.alle ? " Stoppa ved taket på 500 bøker."
             : " Stoppa då «Tal bøker» var nådd, og resten av treffa vart difor ikkje sjekka. Kryss av for «Alle bøker som passar» for å få med alle.") : "");
     }
-    if (m.status === "feil") status.textContent = "Fekk ikkje kontakt med Bibliofil: " + m.melding;
+    // Meldinga seier sjølv kva som feila (Bibliofil, Nobel, Forrige bok …)
+    if (m.status === "feil") status.textContent = String(m.melding || "Noko gjekk gale").replace(/[.!]?$/, ".") + " Karusellen prøver igjen om fem minutt.";
   });
 
   skjema.addEventListener("input", () => oppdater(false));
