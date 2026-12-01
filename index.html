@@ -252,23 +252,28 @@
   .luke > .gave { width: 74cqmin; height: 74cqmin; margin-top: 12cqmin; }
   .gave { position: relative; container-type: size; flex: none; }
   .gave-skugge { position: absolute; inset: 0; border-radius: 3cqmin; box-shadow: 0 3cqmin 7cqmin rgba(0,0,0,.5); transition: opacity .6s ease; }
-  .gave-papir { position: absolute; inset: 0; border-radius: 3cqmin; background: var(--papir); }
-  /* To halvdelar med takka kant på midten, så papiret kan rivast i to */
-  .gave-papir.v { clip-path: polygon(0 0, 52% 0, 47% 10%, 53% 20%, 47% 30%, 53% 40%, 47% 50%, 53% 60%, 47% 70%, 53% 80%, 47% 90%, 52% 100%, 0 100%); }
-  .gave-papir.h { clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 47% 90%, 53% 80%, 47% 70%, 53% 60%, 47% 50%, 53% 40%, 47% 30%, 53% 20%, 47% 10%); }
+  /* Eska: botn med lokk oppå. Lokket er litt breiare og har sin eigen bit av bandet og sløyfa. */
+  .gave-eske { position: absolute; left: 0; right: 0; top: 18cqh; bottom: 0; border-radius: 0 0 3cqmin 3cqmin; background: var(--papir); }
+  .gave-lokk { position: absolute; left: -3cqw; right: -3cqw; top: 0; height: 22cqh; border-radius: 2cqmin; z-index: 1;
+               background: linear-gradient(rgba(255,255,255,.1), rgba(0,0,0,.14)), var(--papir); box-shadow: 0 1.5cqmin 2.5cqmin rgba(0,0,0,.35); }
+  /* Silkepapir som kjem til syne i opninga når lokket er av */
+  .gave-silke { position: absolute; left: 6%; right: 6%; bottom: 100%; height: 18cqh; transform: scaleY(0); transform-origin: 50% 100%;
+                background: linear-gradient(#fffaf2, #efe2d6);
+                clip-path: polygon(0 100%, 8% 30%, 20% 70%, 33% 0, 47% 60%, 60% 10%, 74% 65%, 86% 20%, 100% 100%); }
   .gave-band { position: absolute; background: var(--band); box-shadow: 0 0 1.5cqmin rgba(0,0,0,.25); }
-  .gave-band.loddrett { top: 0; bottom: 0; left: 50%; width: 13cqmin; transform: translateX(-50%); }
-  .gave-band.vassrett { left: 0; right: 0; top: 50%; height: 13cqmin; transform: translateY(-50%); }
+  .gave-band.loddrett { top: 18cqh; bottom: 0; left: 50%; width: 13cqmin; transform: translateX(-50%); }
+  .gave-band.vassrett { left: 0; right: 0; top: 59cqh; height: 13cqmin; transform: translateY(-50%); }
+  .gave-band.lokkband { top: 0; bottom: 0; left: 50%; width: 13cqmin; transform: translateX(-50%); }
   .gave-sloyfe { position: absolute; left: 50%; top: 0; width: 58cqmin; transform: translate(-50%, -52%); color: var(--band);
                  filter: drop-shadow(0 1cqmin 1.2cqmin rgba(0,0,0,.35)); }
   .gave-sloyfe svg { display: block; width: 100%; height: auto; }
-  .gave-nr { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 36cqmin; height: 36cqmin; border-radius: 50%;
+  .gave-nr { position: absolute; left: 50%; top: 59cqh; transform: translate(-50%, -50%); width: 36cqmin; height: 36cqmin; border-radius: 50%;
              background: #fbf6ec; color: #2b1d15; display: flex; align-items: center; justify-content: center;
              font: 700 20cqmin/1 var(--skrift-tittel, var(--skrift)); font-variant-numeric: tabular-nums; box-shadow: 0 1cqmin 2.5cqmin rgba(0,0,0,.4); }
-  .gave[data-papir="0"] { --papir: radial-gradient(circle, rgba(255,214,120,.6) 0 9%, transparent 11%) 0 0 / 20cqmin 20cqmin, #b4232c; --band: #f1c24f; }
-  .gave[data-papir="1"] { --papir: repeating-linear-gradient(45deg, #1d6a3b 0 6cqmin, #26804a 6cqmin 12cqmin); --band: #f5efe4; }
-  .gave[data-papir="2"] { --papir: radial-gradient(circle, rgba(255,255,255,.55) 0 7%, transparent 9%) 0 0 / 17cqmin 17cqmin, #1f3a63; --band: #e3424d; }
-  .gave[data-papir="3"] { --papir: repeating-linear-gradient(90deg, #c99a43 0 8cqmin, #ba8a34 8cqmin 16cqmin); --band: #8e1d2a; }
+  .gave[data-papir="0"] { --papir: radial-gradient(circle, rgba(255,214,120,.6) 0 9%, transparent 11%) 0 0 / 20cqmin 20cqmin, #b4232c; --band: #f1c24f; --papirfarge: #b4232c; }
+  .gave[data-papir="1"] { --papir: repeating-linear-gradient(45deg, #1d6a3b 0 6cqmin, #26804a 6cqmin 12cqmin); --band: #f5efe4; --papirfarge: #26804a; }
+  .gave[data-papir="2"] { --papir: radial-gradient(circle, rgba(255,255,255,.55) 0 7%, transparent 9%) 0 0 / 17cqmin 17cqmin, #1f3a63; --band: #e3424d; --papirfarge: #1f3a63; }
+  .gave[data-papir="3"] { --papir: repeating-linear-gradient(90deg, #c99a43 0 8cqmin, #ba8a34 8cqmin 16cqmin); --band: #8e1d2a; --papirfarge: #c99a43; }
   /* Dagens luke pulserer svakt før ho blir opna */
   .luke.dagens > .gave { animation: puls 2.6s ease-in-out infinite; }
   @keyframes puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
@@ -291,15 +296,55 @@
   .gave.stor { position: fixed; z-index: 5; margin: 0; }
   .gave-omslag { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 1.2cqmin; }
   .gave.stor.utan-papir > :not(.gave-omslag):not(.gave-skugge) { display: none; }
-  /* Omslaget er skjult heilt til papiret blir rive, så hjørna aldri stikk fram under papiret */
+  /* Omslaget er skjult heilt til eska blir opna, så hjørna aldri stikk fram under eska */
   .gave.stor:not(.opnar):not(.utan-papir) > .gave-omslag { visibility: hidden; }
-  .gave.opnar .gave-sloyfe { transition: transform .8s cubic-bezier(.3, 0, .2, 1), opacity .8s ease; transform: translate(-50%, -150%) scale(1.3) rotate(-10deg); opacity: 0; }
-  .gave.opnar :is(.gave-band, .gave-nr) { transition: opacity .5s ease .2s; opacity: 0; }
-  /* Papiret vippar rundt nedre kant, så øvre kant går ut til sida og ikkje nedover */
-  .gave.opnar .gave-papir { transform-origin: 50% 100%; }
-  .gave.opnar .gave-papir.v { transition: transform 1.2s cubic-bezier(.5, 0, .3, 1) .35s, opacity 1s ease .6s; transform: translate(-80%, 0) rotate(-16deg); opacity: 0; }
-  .gave.opnar .gave-papir.h { transition: transform 1.2s cubic-bezier(.5, 0, .3, 1) .35s, opacity 1s ease .6s; transform: translate(80%, 0) rotate(14deg); opacity: 0; }
-  .glitter { position: absolute; left: 50%; top: 45%; width: 3.5cqmin; height: 3.5cqmin; border-radius: 50%; background: #fff1c2;
+  /* Opninga (1,9 s etter at .opnar er sett på):                                       */
+  /*   0–0,35 s  banda blir dregne opp i sløyfa, talet sprett bort                       */
+  /*   0,3 s     lokket (med sløyfa) blir lyfta og flyg av                               */
+  /*   0,55 s    silkepapiret kjem til syne, boka stig opp av eska, konfettien skyt ut   */
+  /*   1,0 s     eska sig ned og forsvinn, så heile omslaget står att                    */
+  .gave.spenning { animation: spenning 1.3s ease-in-out; }
+  @keyframes spenning {
+    0%, 100% { transform: none; }
+    6% { transform: rotate(-2deg); } 12% { transform: rotate(2deg); } 18% { transform: rotate(-1deg); } 24% { transform: none; }
+    40% { transform: none; }
+    46% { transform: rotate(-5deg); } 52% { transform: rotate(5deg); } 58% { transform: rotate(-5deg); } 64% { transform: rotate(4deg); } 70% { transform: none; }
+    80% { transform: translateY(-5%) scale(1.03); animation-timing-function: ease-in; }
+    90% { transform: translateY(0) scale(1.02, .97); } }
+  .gave.opnar .gave-lokk { animation: lokk-av .9s cubic-bezier(.45, 0, .55, 1) .3s forwards; }
+  @keyframes lokk-av {
+    0% { transform: none; }
+    35% { transform: translateY(-14cqh) rotate(-3deg); }
+    80% { opacity: 1; }
+    100% { transform: translate(55cqw, -80cqh) rotate(28deg); opacity: 0; } }
+  /* Banda blir dregne opp i sløyfa: det vassrette inn mot midten, det loddrette opp mot toppen */
+  .gave.opnar .gave-band.vassrett { animation: band-inn .3s cubic-bezier(.5, 0, .8, .5) forwards; }
+  .gave.opnar .gave-band.loddrett { transform-origin: 50% 0; animation: band-opp .3s cubic-bezier(.5, 0, .8, .5) .05s forwards; }
+  @keyframes band-inn { to { transform: translateY(-50%) scaleX(0); } }
+  @keyframes band-opp { to { transform: translateX(-50%) scaleY(0); } }
+  .gave.opnar .gave-nr { animation: nr-av .4s ease-in forwards; }
+  @keyframes nr-av { 35% { transform: translate(-50%, -50%) scale(1.2); } to { transform: translate(-50%, -50%) scale(0); } }
+  .gave.opnar .gave-silke { animation: silke .35s cubic-bezier(.3, 1.6, .5, 1) .5s forwards; }
+  @keyframes silke { to { transform: none; } }
+  /* Eska sig ned og forsvinn (silkepapiret følgjer med) */
+  .gave.opnar .gave-eske { animation: eske-ned .7s cubic-bezier(.5, 0, .9, .5) 1s forwards; }
+  @keyframes eske-ned { 75% { opacity: 1; } to { transform: translateY(95cqh); opacity: 0; } }
+  /* Boka stig opp av eska (ho ligg bak framsida av eska, så den nedre delen er gøymd) */
+  .gave.opnar > .gave-omslag { animation: omslag-opp .9s cubic-bezier(.3, 0, .3, 1) .55s both; }
+  /* clip-path gøymer den delen som framleis er under botnen av eska */
+  @keyframes omslag-opp { 0% { transform: translateY(30cqh); clip-path: inset(0 0 30cqh 0); } 70% { transform: translateY(-5cqh); clip-path: inset(0); } 100% { transform: none; clip-path: inset(0); } }
+  .gave-glans { position: absolute; inset: 0; border-radius: 1.2cqmin; pointer-events: none; opacity: 0;
+                background: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.6) 50%, transparent 62%) 0 0 / 260% 100% no-repeat; }
+  .gave.opnar > .gave-glans { animation: glans 1s ease-in-out 1.35s forwards; }
+  @keyframes glans { 0% { opacity: 1; background-position: 120% 0; } 90% { opacity: 1; } 100% { opacity: 0; background-position: -20% 0; } }
+  .konfetti { position: absolute; left: 50%; top: 20%; width: 3.6cqmin; height: 6.5cqmin; border-radius: .6cqmin; background: var(--f); opacity: 0;
+              animation: konfetti 1.9s cubic-bezier(.15, .7, .4, 1) .65s forwards; }
+  @keyframes konfetti {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(0) scale(.4); }
+    6% { opacity: 1; }
+    50% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(calc(var(--rot) * .5)) scale(1); animation-timing-function: ease-in; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 1.2), calc(-50% + var(--dy) + 50cqmin)) rotate(var(--rot)) scale(1); } }
+  .glitter { position: absolute; left: 50%; top: 25%; width: 3.5cqmin; height: 3.5cqmin; border-radius: 50%; background: #fff1c2;
              box-shadow: 0 0 2.5cqmin #ffd66b; opacity: 0; animation: glitter 1.6s ease-out .35s forwards; }
   @keyframes glitter { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 15% { opacity: 1; }
                        100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); } }
@@ -1604,8 +1649,10 @@ function startVisning(cfg) {
       else g.append(el("div", "gave-omslag opna-tittel", t.tittel));
     }
     const sløyfe = el("div", "gave-sloyfe"); sløyfe.innerHTML = SLØYFE;
-    g.append(el("div", "gave-skugge"), el("div", "gave-papir v"), el("div", "gave-papir h"),
-             el("div", "gave-band loddrett"), el("div", "gave-band vassrett"), sløyfe, el("div", "gave-nr", String(n)));
+    const eske = el("div", "gave-eske"); eske.append(el("div", "gave-silke"));
+    const lokk = el("div", "gave-lokk"); lokk.append(el("div", "gave-band lokkband"), sløyfe);
+    g.append(el("div", "gave-skugge"), eske, el("div", "gave-band loddrett"), el("div", "gave-band vassrett"),
+             el("div", "gave-nr", String(n)), lokk);
     return g;
   }
 
@@ -1703,9 +1750,10 @@ function startVisning(cfg) {
     visLuke(n, n === dagens, kalRunde);
   }
 
-  // Tida for éi luke, ms: fram (1400), ev. pakke opp (2700), visast, tilbake (1300 + 400)
+  // Tida for éi luke, ms: fram (1400), ev. pakke opp (UTPAKKING), visast, tilbake (1300 + 400)
+  const UTPAKKING = 1300 + 1900;   // spenning (risting) + opning
   const lukeTid = (pakkUt, pakkInn) => {
-    const brukt = 1400 + (pakkUt ? 2700 : 0) + 1300 + 400;
+    const brukt = 1400 + (pakkUt ? UTPAKKING : 0) + 1300 + 400;
     return (pakkInn ? 1000 : 0) + brukt + Math.max(5000, SEK * 1000 - brukt);
   };
   async function visLuke(n, pakkUt, r) {
@@ -1740,19 +1788,35 @@ function startVisning(cfg) {
     g.animate([px(frå), px(til)], { duration: 1300, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
     await kalVent(1400); if (!ferdig()) return;
     if (pakkUt) {
-      g.classList.add("rist");
-      await kalVent(1000); if (!ferdig()) return;
-      g.classList.remove("rist");
-      for (let k = 0; k < 18; k++) {
-        const v = Math.random() * Math.PI * 2, d = 45 + Math.random() * 40;
+      // Spenning: ristar litt, ventar, ristar meir og hoppar
+      g.classList.add("spenning");
+      await kalVent(1300); if (!ferdig()) return;
+      g.classList.remove("spenning");
+      // Lysglans over omslaget (mellom omslaget og eska)
+      const omslag = g.querySelector(".gave-omslag");
+      if (omslag) omslag.after(el("div", "gave-glans"));
+      // Konfetti i fargane til pakken + gull og nokre glitterprikkar
+      const fargar = ["var(--band)", "var(--papirfarge)", "#f1c24f", "#fff1c2"];
+      for (let k = 0; k < 40; k++) {
+        const v = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.7, d = 50 + Math.random() * 55;
+        const s = el("span", "konfetti");
+        s.style.setProperty("--dx", (Math.cos(v) * d).toFixed(1) + "cqmin");
+        s.style.setProperty("--dy", (Math.sin(v) * d).toFixed(1) + "cqmin");
+        s.style.setProperty("--rot", Math.round((Math.random() - .5) * 1440) + "deg");
+        s.style.setProperty("--f", fargar[k % fargar.length]);
+        s.style.animationDelay = (.6 + Math.random() * .2).toFixed(2) + "s";
+        g.append(s);
+      }
+      for (let k = 0; k < 10; k++) {
+        const v = Math.random() * Math.PI * 2, d = 40 + Math.random() * 45;
         const s = el("span", "glitter");
         s.style.setProperty("--dx", (Math.cos(v) * d).toFixed(1) + "cqmin");
         s.style.setProperty("--dy", (Math.sin(v) * d).toFixed(1) + "cqmin");
-        s.style.animationDelay = (.3 + Math.random() * .3).toFixed(2) + "s";
+        s.style.animationDelay = (.65 + Math.random() * .3).toFixed(2) + "s";
         g.append(s);
       }
       g.classList.add("opnar");
-      await kalVent(1700); if (!ferdig()) return;
+      await kalVent(1900); if (!ferdig()) return;
     }
     // Tittel, forfattar, hylle og omtale under omslaget
     const info = lagBok(t).querySelector(".info");
@@ -1763,8 +1827,8 @@ function startVisning(cfg) {
     requestAnimationFrame(() => requestAnimationFrame(() => boks.classList.add("synleg")));
     avdelingFelt.textContent = lukeTekst;
     visBakteppe(t.omslag);
-    const brukt = 1400 + (pakkUt ? 2700 : 0) + 1300 + 400;
-    await kalVent(Math.max(5000, SEK * 1000 - brukt));   // same utrekning som lukeTid if (!ferdig()) return;
+    const brukt = 1400 + (pakkUt ? UTPAKKING : 0) + 1300 + 400;
+    await kalVent(Math.max(5000, SEK * 1000 - brukt)); if (!ferdig()) return;   // same utrekning som lukeTid
     // Tilbake til plassen sin i kalenderen, no som opna luke
     boks.classList.remove("synleg");
     if (pakkUt) dagensOpna = true;
