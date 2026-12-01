@@ -1,5 +1,5 @@
 {
-  "_forklaring": "Testoppsett for rotasjon.html. skjerm1: plakatar og ein karusell med kort tid, så ein ser nedteljinga utan å vente. plakatmellom: tre bokkarusellar à 20 sek og plakatkarusellen «to mellom kvar side» (10 sek per plakat), som på skjermane. Opne skjerm/rotasjon.html?oppsett=plakatmellom&kjelde=https://tysnesfolkebibliotek.github.io/infoskjerm/skjerm/test-oppsett.json. Skjermane les ikkje denne fila.",
+  "_forklaring": "Testoppsett for rotasjon.html. skjerm1: plakatar og ein karusell med kort tid, så ein ser nedteljinga utan å vente. plakatmellom: tre bokkarusellar à 20 sek og plakatkarusellen «to mellom kvar side» (10 sek per plakat), som på skjermane. Opne skjerm/rotasjon.html?oppsett=plakatmellom&kjelde=https://tysnesfolkebibliotek.github.io/infoskjerm/skjerm/test-oppsett.json. Skjermane les ikkje denne fila. feiltest (1.12.2026): klokka, ei side som ikkje finst (skal aldri visast), eit bilete som aldri seier «klar» (skal hoppast over etter 20 sek, og seinare rundar heilt) og ein plakat. Opne skjerm/rotasjon.html?oppsett=feiltest&kjelde=https://tysnesfolkebibliotek.github.io/infoskjerm/skjerm/test-oppsett.json og sjå i Console.",
   "skjerm1": [
     {
       "namn": "Test: Biblio",
@@ -40,6 +40,28 @@
       "sekund": 20,
       "periode": "2026-11-01/2026-12-31",
       "tid": "16:00-22:00"
+    }
+  ],
+  "feiltest": [
+    {
+      "namn": "Test: Klokka",
+      "url": "https://tysnesfolkebibliotek.github.io/infoskjerm/klokke.html#vis=1",
+      "sekund": 20
+    },
+    {
+      "namn": "Test: Finst ikkje (404)",
+      "url": "https://tysnesfolkebibliotek.github.io/infoskjerm/finst-ikkje.html",
+      "sekund": 60
+    },
+    {
+      "namn": "Test: Seier aldri «klar»",
+      "url": "https://tysnesfolkebibliotek.github.io/infoskjerm/bilete/tenester/biblio-logo.png",
+      "sekund": 60
+    },
+    {
+      "namn": "Test: Biblio",
+      "url": "https://tysnesfolkebibliotek.github.io/infoskjerm/plakat.html#vis=1&mal=biblio&overlinje=Digitalt+bibliotek&overskrift=Biblio&logo=bilete%2Ftenester%2Fbiblio-logo.png&tekst=L%C3%A5n+e-b%C3%B8ker+og+lydb%C3%B8ker+fr%C3%A5+biblioteket%2C+heilt+gratis.&merkelapp=Gratis+med+l%C3%A5nekortet&bilete=bilete%2Ftenester%2Fbiblio-mobil.webp&ikon=lydbok&lenkje=https%3A%2F%2Fwww.tysnesbibliotek.no%2Fnn%2Fdigitalt-bibliotek%2Fbiblio&qrtekst=Skann+for+%C3%A5+kome+i+gang&tema=lys",
+      "sekund": 20
     }
   ]
 }

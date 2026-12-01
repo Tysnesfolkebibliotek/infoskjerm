@@ -69,6 +69,8 @@ const VENT_ETTER_LAST_MS = 1500; // gi sida tid til å teikne bilete og skrift
 const MAKS_LASTETID_MS = 15000;  // gi opp ventinga om sida ikkje svarar
 const SJEKK_NETT_MS = 8000;      // kor lenge vi ventar på svar før ei nettside blir hoppa over
 const MINNE = "infoskjerm-oppsett:" + NAMN;
+const KLAR_FRIST_MS = 20000;     // eigne sider som ikkje har sagt «klar» innan dette etter at dei vart viste, blir hoppa over
+const KRASJ_PRØV_IGJEN_MS = 10 * 60000;   // ei side som ikkje sa «klar», blir lasta på nytt i bakgrunnen så ofte
 const STATUS_KVART_MS = 60000;   // kor ofte statusprikken sjekkar nettet
 const STATUS_GAMAL_MS = 150000;  // utan svar så lenge blir prikken gul
 // --------------------------------------------------------------------------
@@ -189,11 +191,25 @@ function flett(sider) {
 const adresse = s => s.lokal || s.url;
 const erNett = s => !s.lokal && /^https?:/i.test(s.url);
 
-// Svarar nettsida? «no-cors» gjer at vi berre får vite om ho svarar,
-// ikkje kva ho inneheld, men det er nok.
+// Sidene våre på GitHub Pages seier «klar» når dei er i gang. Andre sider
+// (t.d. kanalsidene på tysnesbibliotek.no) seier ingenting.
+const våreSider = /^https:\/\/[^/]+\.github\.io\/infoskjerm\//i;
+const ventarKlar = s => !s.lokal && våreSider.test(s.url);
+
+// Svarar nettsida? GitHub Pages tillèt at vi les svaret (CORS), så der
+// spør vi berre etter hovudet (HEAD) og sjekkar at sida finst – ei sletta
+// eller flytta side (404) blir då hoppa over i staden for å vise feilsida.
+// Andre sider får vi berre vite om svarar («no-cors»), ikkje kva dei svarar.
 async function svarar(url) {
+  const signal = AbortSignal.timeout(SJEKK_NETT_MS);
+  if (/^https:\/\/[^/]+\.github\.io\//i.test(url)) {
+    try {
+      const svar = await fetch(url.split("#")[0], { method: "HEAD", cache: "no-store", signal });
+      return svar.ok;
+    } catch (e) { /* nettfeil (eller CORS-feil): prøv den enkle sjekken under */ }
+  }
   try {
-    await fetch(url, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(SJEKK_NETT_MS) });
+    await fetch(url, { mode: "no-cors", cache: "no-store", signal });
     return true;
   } catch (e) { return false; }
 }
@@ -256,6 +272,7 @@ window.addEventListener("message", e => {
   if (!e.data || !e.data.nyheiter) return;
   const r = [...document.querySelectorAll("iframe")].find(r => r.contentWindow === e.source);
   if (!r) return;
+  if (e.data.nyheiter === "klar") { r.dataset.klar = "1"; r.dataset.krasj = ""; }
   if (e.data.nyheiter === "klar") send(r, r === aktivRamme ? "vis" : "skjul", r === aktivRamme ? tidFor(r) : undefined);
   // Karusellar seier frå om dei har bøker å vise. Ein tom karusell (ingen
   // treff, eller ingen kontakt med Bibliofil og inga lagra liste) blir hoppa
@@ -271,6 +288,23 @@ window.addEventListener("message", e => {
 });
 // Finst det ei anna side som ikkje er meld tom?
 const andreHar = r => rammer.some(x => x !== r && x.dataset.tom !== "1");
+
+// Ei side som ikkje sa «klar» i tide: merk ho som tom (så ho blir hoppa over)
+// og last ho på nytt i bakgrunnen. Seier ho «klar» og «har» etterpå, er ho
+// med att.
+function prøvIgjen(r, side) {
+  r.dataset.krasj = Date.now();
+  r.dataset.klar = "";
+  r.dataset.tom = "1";
+  // Vent til sida ikkje er synleg lenger, så ho ikkje blinkar medan ho lastar
+  const last = () => {
+    if (!r.isConnected) return;
+    if (aktivRamme === r) return setTimeout(last, 2000);
+    r.src = "about:blank";
+    setTimeout(() => { if (r.isConnected) r.src = side.url; }, 500);
+  };
+  setTimeout(last, OVERTONING_MS + 200);
+}
 
 // Lastar sida og ventar til ho er ferdig, men ikkje lenger enn MAKS_LASTETID_MS.
 function lastInn(r, url) {
@@ -309,6 +343,9 @@ async function vis(n) {
   const side = SIDER[n], r = rammer[n];
   const neste = () => vis((n + 1) % SIDER.length);
 
+  // Ei side som ikkje sa «klar» sist: prøv å laste ho på nytt av og til
+  if (r.dataset.krasj && Date.now() - Number(r.dataset.krasj) > KRASJ_PRØV_IGJEN_MS) prøvIgjen(r, side);
+
   // Karusell som har meldt at han ikkje har bøker: hopp over, så lenge
   // det finst andre sider å vise
   if (r.dataset.tom === "1" && andreHar(r)) return neste();
@@ -340,6 +377,7 @@ async function vis(n) {
       return neste();
     }
     if (side.frisk || !r.dataset.lasta) {
+      r.dataset.klar = "";
       await lastInn(r, side.url);
       r.dataset.lasta = "1";
       // Karusellen kan ha meldt «tom» medan han lasta
@@ -371,6 +409,18 @@ async function vis(n) {
   }
   nesteNo = neste;
   nesteTid = setTimeout(() => { nesteNo = null; neste(); }, Number(side.sekund) * 1000);
+
+  // Ei av sidene våre som ikkje har sagt «klar» (t.d. fordi ho krasja), blir
+  // ikkje ståande blank i heile tida si: etter KLAR_FRIST_MS går vi vidare.
+  if (ventarKlar(side) && r.dataset.klar !== "1") {
+    const denneGongen = r.dataset.slutt;
+    setTimeout(() => {
+      if (aktivRamme !== r || r.dataset.slutt !== denneGongen || r.dataset.klar === "1" || !nesteNo) return;
+      console.warn("Sida sa ikkje «klar» i tide, hoppar over:", side.url);
+      prøvIgjen(r, side);
+      clearTimeout(nesteTid); const f = nesteNo; nesteNo = null; f();
+    }, KLAR_FRIST_MS);
+  }
 }
 
 // Ved oppstart: prøv å hente oppsett.json først. Går ikkje det, bruk det sist
