@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "17 3 * * *"   # kl. 03:17 UTC = 04:17 om vinteren, 05:17 om sommaren
   workflow_dispatch:
+  push:                    # og når sjølve hentinga blir endra
+    branches: [main]
+    paths:
+      - .github/filmoteket.py
+      - .github/workflows/filmoteket.yml
 
 permissions:
   contents: write
