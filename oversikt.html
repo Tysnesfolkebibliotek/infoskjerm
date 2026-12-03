@@ -462,6 +462,7 @@ function typeTekst(s) {
     const ute = pk.plakatar.filter(h => tilDatoAv(h) && tilDatoAv(h) < idagTekst()).length;
     return `Plakatkarusell · ${n} ${n === 1 ? "plakat" : "plakatar"}${ute ? ` (${ute} ute på dato)` : ""}${s.mellom && pk.kvar === 2 ? " · to om gongen" : ""} · ${pk.sek} sek kvar`;
   }
+  if (erFilmoteket(s)) { const v = lesFilm(s.url); return `Mest sett på Filmoteket · ${v.tal} filmar · ${v.sek} sek kvar`; }
   if (erVideo(s)) return `Video · ${String(lesVideo(s.url).fil).replace(/^video\//, "")}`;
   if (erPlakat(s)) {
     const p = new URLSearchParams((s.url.split("#")[1] || ""));
@@ -497,6 +498,14 @@ const VIDEO_ADRESSE = "https://tysnesfolkebibliotek.github.io/infoskjerm/video.h
 const erVideo = s => !s.lokal && /github\.io\/infoskjerm\/video\.html#vis=1/.test(s.url || "");
 const lesVideo = url => { const p = new URLSearchParams(String(url || "").split("#")[1] || ""); return { fil: p.get("fil") || "", tema: p.get("tema") || "kveld" }; };
 const lagVideo = v => VIDEO_ADRESSE + "#" + new URLSearchParams({ vis: "1", fil: v.fil, tema: v.tema }).toString();
+// «Mest sett på Filmoteket» (filmoteket.html): «tal» filmar à «sek» sekund, pluss opning og avslutning.
+// Lista kjem frå filmoteket.json, som GitHub Actions hentar kvar natt.
+const FILM_ADRESSE = "https://tysnesfolkebibliotek.github.io/infoskjerm/filmoteket.html";
+const FILM_RAMME_SEK = 4 + 6 + 2;   // opning + avslutning + litt (sida seier «ferdig» sjølv)
+const erFilmoteket = s => !s.lokal && /github\.io\/infoskjerm\/filmoteket\.html#vis=1/.test(s.url || "");
+const lesFilm = url => { const p = new URLSearchParams(String(url || "").split("#")[1] || ""); return { tal: Number(p.get("tal")) || 8, sek: Number(p.get("sek")) || 7 }; };
+const lagFilm = v => FILM_ADRESSE + "#" + new URLSearchParams({ vis: "1", tal: v.tal, sek: v.sek }).toString();
+const filmSekund = v => v.tal * v.sek + FILM_RAMME_SEK;
 function lesPk(url) {
   const p = new URLSearchParams(String(url || "").split("#")[1] || "");
   return { sek: Number(p.get("sek")) || 20, kvar: Math.max(0, Math.floor(Number(p.get("kvar")) || 0)), plakatar: p.getAll("p").filter(Boolean) };
@@ -632,7 +641,7 @@ function velFane(lk) { if (open && skjermFor(open.lk) !== lk) open = null; aktiv
 // Ikon for typen side (ikona kjem frå navigasjon.js)
 function typeIkon(s) {
   const I = window.INFOSKJERM_IKON || {};
-  const namn = s.lokal ? "lokal" : erPlakatkarusell(s) ? "plakatkarusell" : erVideo(s) ? "video"
+  const namn = s.lokal ? "lokal" : erPlakatkarusell(s) ? "plakatkarusell" : erVideo(s) ? "video" : erFilmoteket(s) ? "film"
     : /klokke\.html#|side=klokke/.test(s.url || "") ? "klokke" : erPlakat(s) ? "plakat" : erKarusell(s) ? "karusell" : "nettside";
   const sp = el("span", { class: "typeikon", "aria-hidden": "true" });
   sp.innerHTML = I[namn] || "";
@@ -785,7 +794,7 @@ function nyttVindauge() {
   const ny = open && open.i === -1;
   if (ny && vindaugeFor !== "ny") {
     const s = nyFørehand || { namn: "", url: "", sekund: 180 };
-    $("nytittel").textContent = erPlakatkarusell(s) ? "Ny plakatkarusell" : erNettside(s) ? "Ny nettside"
+    $("nytittel").textContent = erFilmoteket(s) ? "Mest sett på Filmoteket" : erPlakatkarusell(s) ? "Ny plakatkarusell" : erNettside(s) ? "Ny nettside"
       : erPlakat(s) ? "Ny plakat" : erKarusell(s) ? "Ny karusell" : "Ny side";
     $("videoinnhald").replaceChildren(skjema(s, open.lk, -1));
     vindaugeFor = "ny";
@@ -940,12 +949,13 @@ function skjema(s, lk, i) {
           i < 0 && SKJERMAR.length > 1 ? new Option(SKJERMAR.length === 2 ? "Begge skjermane" : "Alle skjermane", BEGGE) : null))),
     erPlakatkarusell(s) ? pkBoks(s, lk, i) : null,
     erVideo(s) ? videoBoks(s, i) : null,
+    erFilmoteket(s) ? filmBoks(s) : null,
     // Lenkja blir berre vist for nettsider (t.d. kanalsider) og lokale filer; elles kjem ho frå byggjaren og ligg gøymd
     el("div", { hidden: !(s.lokal || erNettside(s)) }, el("label", { for: "f-url" }, s.lokal ? "Lokal fil" : "Adresse til nettsida"),
       el("input", { type: "url", id: "f-url", value: s.lokal || s.url || "", placeholder: "https://www.tysnesbibliotek.no/nn/kanal/1" })),
     el("div", { class: "rad" },
       // For plakatkarusellar og video blir sekunda rekna ut og viste i boksen over; feltet ligg gøymt og blir lagra som før
-      el("div", { hidden: erPlakatkarusell(s) || erVideo(s) }, el("label", { for: "f-sek" }, erKalender(s) ? "Sekund på skjermen (maks, julekalenderen går vidare sjølv)" : erPlakatkarusell(s) ? "Sekund på skjermen (rekna ut)" : "Sekund på skjermen"),
+      el("div", { hidden: erPlakatkarusell(s) || erVideo(s) || erFilmoteket(s) }, el("label", { for: "f-sek" }, erKalender(s) ? "Sekund på skjermen (maks, julekalenderen går vidare sjølv)" : erPlakatkarusell(s) ? "Sekund på skjermen (rekna ut)" : "Sekund på skjermen"),
         el("input", { type: "number", id: "f-sek", min: 5, max: 3600, value: erVideo(s) && !s.sekund ? "" : s.sekund || 180, readonly: erVideo(s) })),
       el("div", {}, el("label", { for: "f-prio" }, "Prioritet"),
         el("select", { id: "f-prio" },
@@ -982,7 +992,7 @@ function skjema(s, lk, i) {
       }[prio.value];
     };
     prio.addEventListener("change", () => {
-      if (prio.value === "hog" && !erPlakatkarusell(s) && !erVideo(s) && Number(sekF.value) > 60) {
+      if (prio.value === "hog" && !erPlakatkarusell(s) && !erVideo(s) && !erFilmoteket(s) && Number(sekF.value) > 60) {
         sekF.value = 30;
         forklar(); hj.textContent += " Sekunda er sette til 30, sidan sida no kjem ofte.";
       } else forklar();
@@ -1320,6 +1330,33 @@ function videoBoks(s, i) {
       : el("p", { class: "hjelp" }, "Fil: ", el("code", {}, v.fil || "(manglar)"), ` · ${s.sekund} sekund på skjermen (lengda på videoen). Vil du byte video, lag ein ny og slett denne.`),
     info, åtvar,
     el("div", {}, el("label", { for: "v-tema" }, "Farge over og under videoen (tema)"), tema));
+  return boks;
+}
+// ---- Filmoteket (filmoteket.html) ------------------------------------------
+// Val: kor mange filmar og kor lenge kvar. Sekunda på skjermen blir rekna ut.
+function filmBoks(s) {
+  const v = lesFilm(s.url);
+  const meny = (id, val, vald, tekst) => el("select", { id }, ...val.map(n => { const o = new Option(tekst(n), n); o.selected = n === vald; return o; }));
+  const tal = meny("fm-tal", [3, 5, 8, 10], [3, 5, 8, 10].includes(v.tal) ? v.tal : 8, n => `${n} filmar`);
+  const sek = meny("fm-sek", [5, 6, 7, 8, 10], [5, 6, 7, 8, 10].includes(v.sek) ? v.sek : 7, n => `${n} sekund`);
+  const info = el("p", { class: "hjelp" });
+  let skjemaRot = null;
+  const finnSkjema = () => skjemaRot || (skjemaRot = boks.closest(".skjema"));
+  const oppdater = () => {
+    const ny = { tal: Number(tal.value), sek: Number(sek.value) };
+    const sekund = filmSekund(ny);
+    info.textContent = `Traileren varer om lag ${sekund} sekund. Lista over dei mest sette filmane blir henta frå filmoteket.no kvar natt.`;
+    const f = finnSkjema();
+    if (f) { f.querySelector("#f-url").value = lagFilm(ny); f.querySelector("#f-sek").value = sekund; }
+  };
+  tal.addEventListener("change", oppdater);
+  sek.addEventListener("change", oppdater);
+  setTimeout(oppdater, 0);
+  const boks = el("div", { class: "videoboks" },
+    el("div", { class: "rad" },
+      el("div", {}, el("label", { for: "fm-tal" }, "Kor mange filmar"), tal),
+      el("div", {}, el("label", { for: "fm-sek" }, "Kor lenge kvar film"), sek)),
+    info);
   return boks;
 }
 let temaLasting = null;
@@ -2108,6 +2145,12 @@ $("lagre").addEventListener("click", lagre);
 // «+ Lag nytt ▾» (navigasjon.js): det som blir laga på oversikta sjølv
 document.addEventListener("lag-nytt", e => {
   if (e.detail === "video" && oppsett) return opneVideo();
+  if (e.detail === "filmoteket" && oppsett) {
+    const v = { tal: 8, sek: 7 };
+    nyFørehand = { namn: "Mest sett på Filmoteket", url: lagFilm(v), sekund: filmSekund(v) };
+    open = { lk: "skjerm1", i: -1 }; teikn();
+    return;
+  }
   if (e.detail === "nettside" && oppsett) {
     nyFørehand = { namn: "", url: "", sekund: 80, frisk: true, nettside: true };
     open = { lk: "skjerm1", i: -1 }; teikn();

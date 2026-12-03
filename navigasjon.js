@@ -19,6 +19,7 @@
     plakatkarusell: ikon('<rect x="7" y="3" width="12" height="16" rx="2"/><path d="M4 6v13a2 2 0 0 0 2 2h9"/>'),
     klokke: ikon('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
     video: ikon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>'),
+    film: ikon('<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 3v18M16 3v18M4 7.5h4M4 12h4M4 16.5h4M16 7.5h4M16 12h4M16 16.5h4"/>'),
     nettside: ikon('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'),
     lokal: ikon('<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>'),
     innstillingar: ikon('<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/>'),
@@ -36,6 +37,7 @@
     { namn: "Plakatkarusell", forklaring: "Fleire plakatar etter tur", id: "plakatkarusell", ikon: "plakatkarusell" },
     { namn: "Klokke", forklaring: "Klokke, vêr og ferje", href: "plakat.html#side=klokke", ikon: "klokke" },
     { namn: "Video", forklaring: "Ein videosnutt utan lyd", id: "video", ikon: "video" },
+    { namn: "Filmoteket", forklaring: "Dei mest sette filmane, som ein kort trailer", id: "filmoteket", ikon: "film" },
     { namn: "Nettsider", forklaring: "Ei side frå tysnesbibliotek.no, t.d. ein kanal", id: "nettside", ikon: "nettside" },
   ];
 
