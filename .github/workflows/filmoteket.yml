@@ -1,0 +1,36 @@
+# Hentar «Mest sett» frå Filmoteket kvar natt og lagrar filmoteket.json i repoet.
+# filmoteket.html (på skjermane) les fila. Kan òg køyrast for hand: Run workflow.
+name: Filmoteket
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # kl. 03:17 UTC = 04:17 om vinteren, 05:17 om sommaren
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: filmoteket
+
+jobs:
+  hent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Hent mest sette filmar
+        run: python3 .github/filmoteket.py filmoteket.json 10
+      - name: Lagre i repoet om lista er endra
+        run: |
+          if git diff --quiet -- filmoteket.json && git ls-files --error-unmatch filmoteket.json >/dev/null 2>&1; then
+            echo "Ingen endring."; exit 0
+          fi
+          git config user.name "Tysnesfolkebibliotek"
+          git config user.email "Tysnesfolkebibliotek@users.noreply.github.com"
+          git add filmoteket.json
+          git commit -m "Filmoteket: ny «Mest sett»-liste"
+          for forsok in 1 2 3; do
+            git pull --rebase -q && git push -q && exit 0
+            sleep 5
+          done
+          exit 1

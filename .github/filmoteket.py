@@ -9,6 +9,7 @@ med nøkkel + cookie og plukkar filmane ut av HTML-biten som kjem tilbake.
 Berre standardbiblioteket i Python, så GitHub Action treng ingen pakkar.
 
 Bruk: python3 filmoteket.py [utfil.json] [tal filmar]
+Køyrer kvar natt i GitHub Actions (.github/workflows/filmoteket.yml).
 """
 
 import html
@@ -104,25 +105,20 @@ print(f"Fann {len(filmar)} filmar i svaret ({len(svar)} teikn).")
 for i, f in enumerate(filmar[:antal], 1):
     print(f"{i:2}. {f['tittel']} ({f['aar']}, {f['minutt']} min) {f['url']}")
 
-# TEST: korleis ser eitt kort ut, og kva biletstorleikar finst?
-forste = svar.split('class="item film"')[1] if filmar else ""
-print("--- Første filmkort (rå HTML) ---")
-print(forste[:1500])
-if filmar and filmar[0]["bilete"].endswith("/sm.webp"):
-    print("--- Biletstorleikar ---")
-    for storleik in ["xs", "sm", "md", "lg", "xl", "xxl", "original"]:
-        url = filmar[0]["bilete"].replace("/sm.webp", f"/{storleik}.webp")
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=15) as b:
-                print(f"{storleik:9} {b.status} {len(b.read()):>8} byte")
-        except Exception as feil:
-            print(f"{storleik:9} {feil}")
-
 if not filmar:
     print("--- Byrjinga av svaret, til feilsøking ---")
     print(svar[:3000])
     sys.exit(1)
+
+# Skriv fila berre når lista har endra seg, så repoet ikkje får ein commit kvar dag for ingenting
+try:
+    with open(utfil, encoding="utf-8") as fil:
+        gamal = json.load(fil).get("filmar")
+except (OSError, ValueError):
+    gamal = None
+if gamal == filmar[:antal]:
+    print("Lista er uendra – skriv ikkje fila.")
+    sys.exit(0)
 
 with open(utfil, "w", encoding="utf-8") as fil:
     json.dump({
