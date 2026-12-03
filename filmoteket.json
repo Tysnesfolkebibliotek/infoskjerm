@@ -1,0 +1,86 @@
+{
+ "henta": "2026-12-03T14:41:27+00:00",
+ "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
+ "filmar": [
+  {
+   "id": "196243",
+   "tittel": "A Private Life",
+   "url": "https://filmoteket.no/film/196243",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/e9616230-ab61-44ec-8bea-fc1ca94d1aef/sm.webp",
+   "aar": 2025,
+   "minutt": 103
+  },
+  {
+   "id": "196254",
+   "tittel": "Havfolket",
+   "url": "https://filmoteket.no/film/196254",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/9f80afde-1f73-4a21-a974-4bf8d01a39ad/sm.webp",
+   "aar": 2025,
+   "minutt": 92
+  },
+  {
+   "id": "196462",
+   "tittel": "Flophouse America",
+   "url": "https://filmoteket.no/film/196462",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/55e98eb2-d127-448a-89cd-a3fdd6572886/sm.webp",
+   "aar": 2025,
+   "minutt": 80
+  },
+  {
+   "id": "196376",
+   "tittel": "Stargate - En julefortelling",
+   "url": "https://filmoteket.no/film/196376",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/4a5b64be-8f35-49c3-8016-8111b2dbbc72/sm.webp",
+   "aar": 2025,
+   "minutt": 91
+  },
+  {
+   "id": "196368",
+   "tittel": "I swear",
+   "url": "https://filmoteket.no/film/196368",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/1af43ad2-dfd4-463d-bd59-4501ac978fc1/sm.webp",
+   "aar": 2025,
+   "minutt": 120
+  },
+  {
+   "id": "196334",
+   "tittel": "The Librarians",
+   "url": "https://filmoteket.no/film/196334",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/956dd4ec-5a83-4589-a427-20987e33c0a9/sm.webp",
+   "aar": 2025,
+   "minutt": 92
+  },
+  {
+   "id": "196311",
+   "tittel": "The Only Living Boy in New York",
+   "url": "https://filmoteket.no/film/196311",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/b54fd965-59ea-499b-832d-49136fb57499/sm.webp",
+   "aar": 2017,
+   "minutt": 89
+  },
+  {
+   "id": "196025",
+   "tittel": "The Quiet Girl",
+   "url": "https://filmoteket.no/film/196025",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/370ba7c9-c68b-4519-bffc-86771538d158/sm.webp",
+   "aar": 2022,
+   "minutt": 94
+  },
+  {
+   "id": "196338",
+   "tittel": "Maria",
+   "url": "https://filmoteket.no/film/196338",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/f73d4344-669e-4fb9-befa-c21fb16f3dd4/sm.webp",
+   "aar": 2024,
+   "minutt": 124
+  },
+  {
+   "id": "196364",
+   "tittel": "Agnes Mot Verden",
+   "url": "https://filmoteket.no/film/196364",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/06a42066-788d-465a-8397-7986555a99db/sm.webp",
+   "aar": 2026,
+   "minutt": 92
+  }
+ ]
+}
