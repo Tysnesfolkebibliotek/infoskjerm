@@ -1480,6 +1480,9 @@ function teljNed(ms, gjenta, sekund) {
 function melde(b) { if (iRotasjon) parent.postMessage({ nyheiter: b }, "*"); }
 let sistFerje = 0;
 window.addEventListener("message", e => {
+  // Når sida blir gøymd, stoppar vekslinga der ho er, så ho ikkje går rundt til
+  // første punkt medan sida tonar ut (eller går vidare i bakgrunnen).
+  if (e.data && e.data.nyheiter === "skjul") { clearInterval(veksleTid); return; }
   if (!e.data || e.data.nyheiter !== "vis") return;
   teljNed(Number(e.data.att) || Number(e.data.sekund) * 1000 || 60000, false, Number(e.data.sekund));
   startVeksle(Number(e.data.sekund) || 0);
@@ -1508,7 +1511,13 @@ function startVeksle(sekund) {
   const n = Math.max(1, synlegeRader().length);
   veksleMs = sekund > 0 ? Math.max(6000, sekund * 1000 / n) : 8000;
   visRad();
-  veksleTid = setInterval(() => { veksleNr++; visRad(); }, veksleMs);
+  veksleTid = setInterval(() => {
+    // I rotasjonen: når alle punkta har vore viste, blir det siste ståande til
+    // sida blir bytt. Elles kom første punkt fram att i eit augeblink akkurat
+    // når tida var ute (den siste tikken fell saman med sidebytet).
+    if (sekund > 0 && veksleNr + 1 >= synlegeRader().length) { clearInterval(veksleTid); return; }
+    veksleNr++; visRad();
+  }, veksleMs);
 }
 
 // ---- Får alt plass? ------------------------------------------------------------
