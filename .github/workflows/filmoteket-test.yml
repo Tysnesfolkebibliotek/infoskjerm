@@ -1,0 +1,23 @@
+# TEST: hentar «Mest sett» frå Filmoteket. Berre for hand (Run workflow),
+# lagrar ingenting i repoet – resultatet står i loggen og som nedlasting.
+name: Filmoteket (test)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hent mest sette filmar
+        run: python3 .github/filmoteket.py filmoteket.json 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: filmoteket
+          path: filmoteket.json
+          if-no-files-found: ignore
