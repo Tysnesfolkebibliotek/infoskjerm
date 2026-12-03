@@ -86,8 +86,9 @@ for bit in svar.split('class="item film"')[1:]:
         continue
     tittel = html.unescape(alt.group(1)) if alt else ""
     tittel = re.sub(r"\s*filmplakat\s*$", "", tittel).strip()
-    fot = re.search(r'class="film-footer"(.*?)</div>', bit, re.S)
-    tekst = re.sub(r"<[^>]+>", " ", fot.group(1)) if fot else ""
+    # Botnfeltet kan ha fleire <div>-ar inni seg, så ta all tekst etter det.
+    start = bit.find('class="film-footer"')
+    tekst = html.unescape(re.sub(r"<[^>]+>", " ", bit[start:])) if start >= 0 else ""
     aar = re.search(r"\b(19|20)\d{2}\b", tekst)
     minutt = re.search(r"(\d+)\s*min", tekst)
     filmar.append({
@@ -102,6 +103,21 @@ for bit in svar.split('class="item film"')[1:]:
 print(f"Fann {len(filmar)} filmar i svaret ({len(svar)} teikn).")
 for i, f in enumerate(filmar[:antal], 1):
     print(f"{i:2}. {f['tittel']} ({f['aar']}, {f['minutt']} min) {f['url']}")
+
+# TEST: korleis ser eitt kort ut, og kva biletstorleikar finst?
+forste = svar.split('class="item film"')[1] if filmar else ""
+print("--- Første filmkort (rå HTML) ---")
+print(forste[:1500])
+if filmar and filmar[0]["bilete"].endswith("/sm.webp"):
+    print("--- Biletstorleikar ---")
+    for storleik in ["xs", "sm", "md", "lg", "xl", "xxl", "original"]:
+        url = filmar[0]["bilete"].replace("/sm.webp", f"/{storleik}.webp")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=15) as b:
+                print(f"{storleik:9} {b.status} {len(b.read()):>8} byte")
+        except Exception as feil:
+            print(f"{storleik:9} {feil}")
 
 if not filmar:
     print("--- Byrjinga av svaret, til feilsøking ---")
