@@ -1,5 +1,5 @@
 {
- "henta": "2026-12-03T14:41:27+00:00",
+ "henta": "2026-12-04T13:47:15+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -19,20 +19,20 @@
    "minutt": 92
   },
   {
-   "id": "196462",
-   "tittel": "Flophouse America",
-   "url": "https://filmoteket.no/film/196462",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/55e98eb2-d127-448a-89cd-a3fdd6572886/sm.webp",
-   "aar": 2025,
-   "minutt": 80
-  },
-  {
    "id": "196376",
    "tittel": "Stargate - En julefortelling",
    "url": "https://filmoteket.no/film/196376",
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/4a5b64be-8f35-49c3-8016-8111b2dbbc72/sm.webp",
    "aar": 2025,
    "minutt": 91
+  },
+  {
+   "id": "196462",
+   "tittel": "Flophouse America",
+   "url": "https://filmoteket.no/film/196462",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/55e98eb2-d127-448a-89cd-a3fdd6572886/sm.webp",
+   "aar": 2025,
+   "minutt": 80
   },
   {
    "id": "196368",
