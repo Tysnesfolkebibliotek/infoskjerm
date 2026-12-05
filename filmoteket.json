@@ -1,5 +1,5 @@
 {
- "henta": "2026-12-04T13:47:15+00:00",
+ "henta": "2026-12-05T11:56:37+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -35,20 +35,20 @@
    "minutt": 80
   },
   {
-   "id": "196368",
-   "tittel": "I swear",
-   "url": "https://filmoteket.no/film/196368",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/1af43ad2-dfd4-463d-bd59-4501ac978fc1/sm.webp",
-   "aar": 2025,
-   "minutt": 120
-  },
-  {
    "id": "196334",
    "tittel": "The Librarians",
    "url": "https://filmoteket.no/film/196334",
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/956dd4ec-5a83-4589-a427-20987e33c0a9/sm.webp",
    "aar": 2025,
    "minutt": 92
+  },
+  {
+   "id": "196368",
+   "tittel": "I swear",
+   "url": "https://filmoteket.no/film/196368",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/1af43ad2-dfd4-463d-bd59-4501ac978fc1/sm.webp",
+   "aar": 2025,
+   "minutt": 120
   },
   {
    "id": "196311",
