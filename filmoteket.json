@@ -1,5 +1,5 @@
 {
- "henta": "2026-12-05T11:56:37+00:00",
+ "henta": "2026-12-09T16:42:10+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -67,20 +67,20 @@
    "minutt": 94
   },
   {
+   "id": "196389",
+   "tittel": "Som du ser meg",
+   "url": "https://filmoteket.no/film/196389",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/1790f7fc-7d8c-435a-a862-6418b2a4aec4/sm.webp",
+   "aar": 2012,
+   "minutt": 117
+  },
+  {
    "id": "196338",
    "tittel": "Maria",
    "url": "https://filmoteket.no/film/196338",
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/f73d4344-669e-4fb9-befa-c21fb16f3dd4/sm.webp",
    "aar": 2024,
    "minutt": 124
-  },
-  {
-   "id": "196364",
-   "tittel": "Agnes Mot Verden",
-   "url": "https://filmoteket.no/film/196364",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/06a42066-788d-465a-8397-7986555a99db/sm.webp",
-   "aar": 2026,
-   "minutt": 92
   }
  ]
 }
