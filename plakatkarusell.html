@@ -198,6 +198,7 @@ function visNeste() {
 async function start() {
   if (køyrer) return;
   køyrer = true;
+  clearTimeout(ryddTid);
   // Hent malane på nytt (høgst kvart tiande minutt), men vent ikkje meir enn 2 sekund
   await Promise.race([Promise.all([hentMalar(), hentAlleArrangement()]), new Promise(ok => setTimeout(ok, 2000))]);
   if (!køyrer) return;
@@ -208,10 +209,19 @@ async function start() {
   if (vist) { vist.classList.remove("synleg"); send(vist, "skjul"); n = rammer.indexOf(vist); }
   visNeste();
 }
+let ryddTid = 0;   // tidtakar for å ta bort siste plakat når karusellen har tona ut
 function pause() {
   køyrer = false;
   clearTimeout(tidtakar);
   for (const r of rammer) if (r.classList.contains("synleg")) send(r, "skjul");
+  // Når karusellen har tona ut i rotasjonen, tek vi bort plakaten som stod
+  // sist, så han ikkje skimtar fram att i byrjinga av neste overgang
+  // (start() byter til neste plakat). n hugsar kvar vi slapp.
+  clearTimeout(ryddTid);
+  ryddTid = setTimeout(() => {
+    if (køyrer) return;
+    for (const r of rammer) if (r.classList.contains("synleg")) { n = rammer.indexOf(r); r.classList.remove("synleg"); }
+  }, 1700);
 }
 
 if (!ALLE.length) {

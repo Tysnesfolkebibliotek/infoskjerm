@@ -130,7 +130,7 @@
     font-size: 3vh; line-height: 1.4; text-align: center; padding: 5vh; z-index: 7; }
 </style>
 </head>
-<body>
+<body class="intro">
 <div id="scener"></div>
 <div class="topp" aria-hidden="true"><div class="liten">Mest sett på</div><div class="stor">Film<span>oteket</span></div></div>
 <footer><span class="botnnamn"><b>Tysnes</b> folkebibliotek</span></footer>
@@ -250,13 +250,18 @@ function sluttScene() {
 
 // ---- Avspeling -----------------------------------------------------------------
 let vist = false, ferdigSagt = false;
-let tidar = [], start = 0, total = 0, rafId = 0;
+let tidar = [], start = 0, total = 0, rafId = 0, ryddTid = 0;
+const TONAR_UT_MS = 1700;        // rotasjon.html tonar ut over 1,5 s
 
+// Tømmer scenene og stiller sida klar til neste opning. Overskrifta øvst
+// blir halden skjult (som i opninga), så ho ikkje blinkar fram åleine.
 function stopp() {
   tidar.forEach(clearTimeout); tidar = [];
   cancelAnimationFrame(rafId);
+  clearTimeout(ryddTid);
   scener.replaceChildren();
-  document.body.classList.remove("intro", "slutt");
+  document.body.classList.remove("slutt");
+  document.body.classList.add("intro");
   linje.style.transform = "scaleX(0)";
 }
 function spel() {
@@ -299,12 +304,24 @@ function ferdig() {
 async function vis() {
   if (vist) return;            // «vis» kan kome to gonger (etter «klar»)
   vist = true; ferdigSagt = false;
-  // Vent på lista som blir henta no (rotasjonen kan seie «vis» før ho er komen)
+  clearTimeout(ryddTid);
+  // Ny liste høgst kvar time. Har vi alt filmar, startar vi med ein gong og
+  // hentar i bakgrunnen (ny liste blir brukt neste gong), så skjermen ikkje
+  // står tom medan plakatane lastar.
   if (Date.now() - sistHenta > HENT_KVAR_MS) lasting = oppdater();
-  await lasting;
+  if (!filmar.length) await lasting;   // første gong: vent på lista
   if (vist) spel();
 }
-function skjul() { vist = false; stopp(); }
+// Rotasjonen seier «skjul» med ein gong neste side byrjar å tone inn. Då
+// stoppar vi tidtakarane, men lèt scena stå til ramma har tona ut, så det
+// ikkje blinkar anna innhald i overgangen.
+function skjul() {
+  vist = false;
+  tidar.forEach(clearTimeout); tidar = [];
+  cancelAnimationFrame(rafId);
+  clearTimeout(ryddTid);
+  ryddTid = setTimeout(() => { if (!vist) stopp(); }, TONAR_UT_MS);
+}
 
 window.addEventListener("message", e => {
   if (e.source !== window.parent || !e.data) return;
