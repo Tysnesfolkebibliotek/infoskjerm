@@ -325,6 +325,7 @@
   :root.veksle .rad { display: block; border: 0; padding: 0; grid-area: 1 / 1;
                       opacity: 0; transform: translateY(2rem); transition: opacity .7s ease, transform .7s ease; pointer-events: none; }
   :root.veksle .rad.aktiv { opacity: 1; transform: none; }
+  :root.hopp .rad { transition: none !important; }
   :root.veksle .namn { font-size: 3.6rem; color: var(--aksent-tekstfarge, var(--aksent)); margin-bottom: 4rem; }
   :root.veksle { --verdi: 10.4rem; }
   :root.veksle #opeNo { white-space: nowrap; }
@@ -1479,11 +1480,25 @@ function teljNed(ms, gjenta, sekund) {
 }
 function melde(b) { if (iRotasjon) parent.postMessage({ nyheiter: b }, "*"); }
 let sistFerje = 0;
+let klokkeVist = false, nullstillTid = 0;
 window.addEventListener("message", e => {
   // Når sida blir gøymd, stoppar vekslinga der ho er, så ho ikkje går rundt til
   // første punkt medan sida tonar ut (eller går vidare i bakgrunnen).
-  if (e.data && e.data.nyheiter === "skjul") { clearInterval(veksleTid); return; }
+  if (e.data && e.data.nyheiter === "skjul") {
+    clearInterval(veksleTid);
+    klokkeVist = false;
+    // Når sida har tona ut: still vekslinga tilbake til første punkt utan
+    // overgang, så det siste punktet ikkje skimtar fram når sida kjem att
+    clearTimeout(nullstillTid);
+    nullstillTid = setTimeout(() => {
+      if (klokkeVist || !VEKSLE) return;
+      const rot = document.documentElement;
+      rot.classList.add("hopp"); veksleNr = 0; visRad(); void rot.offsetWidth; rot.classList.remove("hopp");
+    }, 1700);
+    return;
+  }
   if (!e.data || e.data.nyheiter !== "vis") return;
+  klokkeVist = true; clearTimeout(nullstillTid);
   teljNed(Number(e.data.att) || Number(e.data.sekund) * 1000 || 60000, false, Number(e.data.sekund));
   startVeksle(Number(e.data.sekund) || 0);
   foddNr++;   // neste forfattar kvar gong sida kjem fram

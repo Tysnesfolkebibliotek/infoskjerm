@@ -1691,9 +1691,15 @@ function startVisning(cfg) {
     avdelingFelt.textContent = kalDag === 0 ? "Første luke opnar 1. desember" : (cfg.namn || "Ei ny bok kvar dag fram til jul");
   }
 
-  function stoppKalender() {
+  // «utsett»: rotasjonen tonar ut sida i 1,5 s etter «skjul». Då ryddar vi
+  // (tek bort pakken/boka som er framme) først når sida ikkje synest lenger.
+  function stoppKalender(utsett) {
     kalRunde++;
     kalAktiv = false;
+    if (utsett) { setTimeout(() => { if (!køyrer) ryddKalender(); }, UTTONING_MS); return; }
+    ryddKalender();
+  }
+  function ryddKalender() {
     document.querySelectorAll(".gave.stor").forEach(g => g.remove());
     scene.querySelectorAll(".luke-info").forEach(b => b.remove());
     if (kalEl) { kalEl.classList.remove("dempa"); kalEl.querySelectorAll(".borte").forEach(l => l.classList.remove("borte")); }
@@ -1910,7 +1916,8 @@ function startVisning(cfg) {
   }
   function stoppRull() { if (rullAnim) cancelAnimationFrame(rullAnim); rullAnim = null; }
 
-  function pause() { stoppRull(); if (KALENDER) stoppKalender(); clearTimeout(tidtakar); tidtakar = null; if (gjeldande) i = gjeldandeIdx; gjeldande = null; ventarPåBilete = false; }
+  const UTTONING_MS = 1700;   // rotasjon.html tonar ut over 1,5 s
+  function pause(utsett) { stoppRull(); if (KALENDER) stoppKalender(utsett); clearTimeout(tidtakar); tidtakar = null; if (gjeldande) i = gjeldandeIdx; gjeldande = null; ventarPåBilete = false; }
   function fortset() { if (!tidtakar && køyrer && titlar.length) neste(); }
 
   // Byt til ny liste utan å hoppe tilbake til første bok
@@ -2014,13 +2021,12 @@ function startVisning(cfg) {
         startIntro();
         køyrer = true; fortset(); sjekkSvarteliste(5 * 60 * 1000); }
       if (e.data && e.data.nyheiter === "skjul") {
-        køyrer = false; pause();
+        køyrer = false; pause(true);
         // «vidare»: boka som står no, er ferdigvist, så neste gong byrjar vi på den neste (skule.html)
-        if (e.data.vidare && titlar.length) {
-          i = (i + 1) % titlar.length;
-          // Ta bort boka når ramma er tona ut, så ho ikkje skimtar fram att når vi held fram
-          setTimeout(() => { if (!køyrer && førre && !VIFTE) { førre.remove(); førre = null; } }, 1500);
-        }
+        if (e.data.vidare && titlar.length) i = (i + 1) % titlar.length;
+        // Ta bort boka når ramma er tona ut, så ho ikkje glir ut att (og skimtar
+        // fram) i byrjinga av neste overgang, når neste bok kjem inn
+        setTimeout(() => { if (!køyrer && førre && !VIFTE && !KALENDER && !RULL) { førre.remove(); førre = null; } }, UTTONING_MS);
       }
     });
     window.parent.postMessage({ nyheiter: "klar" }, "*");
