@@ -1,5 +1,5 @@
 {
- "henta": "2026-12-09T16:42:10+00:00",
+ "henta": "2026-12-10T18:09:37+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -75,12 +75,12 @@
    "minutt": 117
   },
   {
-   "id": "196338",
-   "tittel": "Maria",
-   "url": "https://filmoteket.no/film/196338",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/f73d4344-669e-4fb9-befa-c21fb16f3dd4/sm.webp",
-   "aar": 2024,
-   "minutt": 124
+   "id": "196381",
+   "tittel": "Loving Vincent",
+   "url": "https://filmoteket.no/film/196381",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/33d8ee7c-0c3c-4389-8fe2-fb090400980f/sm.webp",
+   "aar": 2017,
+   "minutt": 94
   }
  ]
 }
