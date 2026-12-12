@@ -1,5 +1,5 @@
 {
- "henta": "2026-12-10T18:09:37+00:00",
+ "henta": "2026-12-12T18:11:17+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -11,20 +11,20 @@
    "minutt": 103
   },
   {
-   "id": "196254",
-   "tittel": "Havfolket",
-   "url": "https://filmoteket.no/film/196254",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/9f80afde-1f73-4a21-a974-4bf8d01a39ad/sm.webp",
-   "aar": 2025,
-   "minutt": 92
-  },
-  {
    "id": "196376",
    "tittel": "Stargate - En julefortelling",
    "url": "https://filmoteket.no/film/196376",
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/4a5b64be-8f35-49c3-8016-8111b2dbbc72/sm.webp",
    "aar": 2025,
    "minutt": 91
+  },
+  {
+   "id": "196254",
+   "tittel": "Havfolket",
+   "url": "https://filmoteket.no/film/196254",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/9f80afde-1f73-4a21-a974-4bf8d01a39ad/sm.webp",
+   "aar": 2025,
+   "minutt": 92
   },
   {
    "id": "196462",
