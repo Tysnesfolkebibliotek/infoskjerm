@@ -1,5 +1,5 @@
 {
- "henta": "2026-12-12T18:11:17+00:00",
+ "henta": "2026-12-13T17:40:09+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -75,12 +75,12 @@
    "minutt": 117
   },
   {
-   "id": "196381",
-   "tittel": "Loving Vincent",
-   "url": "https://filmoteket.no/film/196381",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/33d8ee7c-0c3c-4389-8fe2-fb090400980f/sm.webp",
-   "aar": 2017,
-   "minutt": 94
+   "id": "196364",
+   "tittel": "Agnes Mot Verden",
+   "url": "https://filmoteket.no/film/196364",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/06a42066-788d-465a-8397-7986555a99db/sm.webp",
+   "aar": 2026,
+   "minutt": 92
   }
  ]
 }
