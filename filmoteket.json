@@ -1,5 +1,5 @@
 {
- "henta": "2026-12-14T19:13:04+00:00",
+ "henta": "2026-12-15T23:04:23+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -17,6 +17,14 @@
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/4a5b64be-8f35-49c3-8016-8111b2dbbc72/sm.webp",
    "aar": 2025,
    "minutt": 91
+  },
+  {
+   "id": "196428",
+   "tittel": "The History of Concrete",
+   "url": "https://filmoteket.no/film/196428",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/120a0d0f-6f06-40b9-a2ec-4c3d76959194/sm.webp",
+   "aar": 2026,
+   "minutt": 101
   },
   {
    "id": "196254",
@@ -67,20 +75,12 @@
    "minutt": 94
   },
   {
-   "id": "196364",
-   "tittel": "Agnes Mot Verden",
-   "url": "https://filmoteket.no/film/196364",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/06a42066-788d-465a-8397-7986555a99db/sm.webp",
-   "aar": 2026,
-   "minutt": 92
-  },
-  {
-   "id": "196389",
-   "tittel": "Som du ser meg",
-   "url": "https://filmoteket.no/film/196389",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/1790f7fc-7d8c-435a-a862-6418b2a4aec4/sm.webp",
-   "aar": 2012,
-   "minutt": 117
+   "id": "196338",
+   "tittel": "Maria",
+   "url": "https://filmoteket.no/film/196338",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/f73d4344-669e-4fb9-befa-c21fb16f3dd4/sm.webp",
+   "aar": 2024,
+   "minutt": 124
   }
  ]
 }
