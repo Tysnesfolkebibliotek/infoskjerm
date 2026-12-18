@@ -1,15 +1,7 @@
 {
- "henta": "2026-12-15T23:04:23+00:00",
+ "henta": "2026-12-18T09:34:34+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
-  {
-   "id": "196243",
-   "tittel": "A Private Life",
-   "url": "https://filmoteket.no/film/196243",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/e9616230-ab61-44ec-8bea-fc1ca94d1aef/sm.webp",
-   "aar": 2025,
-   "minutt": 103
-  },
   {
    "id": "196376",
    "tittel": "Stargate - En julefortelling",
@@ -17,6 +9,14 @@
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/4a5b64be-8f35-49c3-8016-8111b2dbbc72/sm.webp",
    "aar": 2025,
    "minutt": 91
+  },
+  {
+   "id": "196243",
+   "tittel": "A Private Life",
+   "url": "https://filmoteket.no/film/196243",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/e9616230-ab61-44ec-8bea-fc1ca94d1aef/sm.webp",
+   "aar": 2025,
+   "minutt": 103
   },
   {
    "id": "196428",
