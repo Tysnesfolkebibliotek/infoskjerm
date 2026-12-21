@@ -195,6 +195,7 @@
   .avvik .tekst { min-width: 0; }
   .avvik .naar { font-size: 2.6rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
   .avvik .hovud { font-size: 6.4rem; font-weight: 700; line-height: 1.1; margin-top: .8rem; }
+  .avvik .hovud .naar2 { display: block; }
   .avvik .linje { font-size: 3.8rem; margin-top: 1rem; line-height: 1.25; }
   .avvik .merk { font-size: 3.4rem; font-style: italic; margin-top: .8rem; opacity: .85; }
   .avvik .merk:empty, .avvik .linje:empty { display: none; }
@@ -755,8 +756,6 @@ function skildreDag(t) {
   if (!likSpenn(t.bt, t.btV)) return { hovud: btTekst, linje: moTekst + (likSpenn(t.mo, t.moV) ? " som vanleg" : "") };
   return { hovud: moTekst, linje: t.bt ? btTekst + " som vanleg" : "" };
 }
-// Hard mellomrom mellom dato og månad, så «5. desember» ikkje blir delt over to liner
-const dagDato = d => DAGNAMN[d.getDay()].toLowerCase() + " " + d.getDate() + ".\u00a0" + MND[d.getMonth()];
 // Periode som byrjar på dato d (dagar på rad med avvik og same merknad) → [start, slutt]
 function periodeRundt(d) {
   // Ein periode er dagar på rad som står i avvikslista med same merknad – også dagar der
@@ -784,6 +783,13 @@ function skildrePeriode(a, b) {
                                : likeLinje ? s[0].linje : "Ulike tider frå dag til dag" };
   return { hovud: "Avvikande opningstider", linje: "" };
 }
+// Datospenn i kort form: «24.–31. desember», «28. des. – 3. jan.»
+function datoSpenn(a, b) {
+  if (a.getMonth() === b.getMonth()) return a.getDate() + ".–" + b.getDate() + ".\u00a0" + MND[b.getMonth()];
+  // Over månadsskifte blir det for langt med heile månadsnamna: «26. des. – 2. jan.»
+  const kort = m => MND[m].length > 4 ? MND[m].slice(0, 3) + "." : MND[m];
+  return a.getDate() + ".\u00a0" + kort(a.getMonth()) + " – " + b.getDate() + ".\u00a0" + kort(b.getMonth());
+}
 function finnAvvik() {
   const d = no(), t = d.getHours() + d.getMinutes() / 60;
   const idag = leggTil(d, 0), imorgon = leggTil(d, 1);
@@ -796,20 +802,20 @@ function finnAvvik() {
   for (const x of refErIdag ? [idag, imorgon] : [imorgon]) {
     const p = periodeRundt(x);
     if (!p) continue;
-    const [a, b] = p, namn = kalla(x);
-    const tidleg = x === idag ? "" : " · " + dagDato(x);
+    const [a, b] = p;
+    // Kort tidsangiving som blir hengd på overskrifta: «Ingen betjening i morgon»,
+    // «Ingen betjening 24.–31. desember», «Ingen betjening til og med 31. desember»
     let naar;
-    if (+a === +b) naar = namn + tidleg;
-    else if (+x === +b) naar = namn + " · siste dag";
-    else naar = namn + " · til og med " + b.getDate() + ".\u00a0" + MND[b.getMonth()];
+    if (+a === +b || +x === +b) naar = kalla(x).toLowerCase();
+    else if (+x === +a && x !== idag) naar = datoSpenn(a, b);
+    else naar = "til og med " + b.getDate() + ".\u00a0" + MND[b.getMonth()];
     return Object.assign({ naar, merk: tiderFor(x).tekst }, skildreDag(tiderFor(x)));
   }
   // 3) Periode som byrjar innan ei veke
   for (let n = 2; n <= VARSEL_PERIODE_DAGAR; n++) {
     const x = leggTil(idag, n), p = periodeRundt(x);
     if (!p || +p[0] !== +x || +p[0] === +p[1]) continue;
-    // Datoane står i den vesle linja, så overskrifta blir kort: «Frå laurdag 28. november til og med 5. desember»
-    return Object.assign({ naar: "Frå " + dagDato(x) + " til og med " + p[1].getDate() + ".\u00a0" + MND[p[1].getMonth()], merk: tiderFor(x).tekst },
+    return Object.assign({ naar: datoSpenn(p[0], p[1]), merk: tiderFor(x).tekst },
                          skildrePeriode(p[0], p[1]));
   }
   return null;
@@ -833,10 +839,15 @@ function teiknAvvik() {
   $("avvik").hidden = !a;
   if (a) {
     $("avvik").classList.toggle("heilt", !!a.heilt);
-    $("avvikNaar").textContent = a.naar;
-    $("avvikHovud").textContent = a.hovud;
+    // Overlinje = merknaden frå nettsida (t.d. «Jul og nyttår»), overskrift = kva + når
+    $("avvikNaar").textContent = a.merk || "Endra opningstid";
+    // Tida på eiga line under, utan linjeskift inni («i morgon», «24.–31. desember»)
+    const naar = document.createElement("span");
+    naar.className = "naar2";
+    naar.textContent = a.naar.replace(/ /g, "\u00a0").replace(/\u00a0–\u00a0/, "\u00a0– ");
+    $("avvikHovud").replaceChildren(a.hovud, naar);
     $("avvikLinje").textContent = a.linje;
-    $("avvikMerk").textContent = a.merk;
+    $("avvikMerk").textContent = "";
   }
   if (før !== $("avvik").hidden && typeof tilpass === "function") tilpass();
 }
