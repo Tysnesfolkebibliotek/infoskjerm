@@ -1,5 +1,5 @@
 {
- "henta": "2026-12-18T09:34:34+00:00",
+ "henta": "2026-12-22T10:12:14+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -33,6 +33,14 @@
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/9f80afde-1f73-4a21-a974-4bf8d01a39ad/sm.webp",
    "aar": 2025,
    "minutt": 92
+  },
+  {
+   "id": "196436",
+   "tittel": "Colours of time",
+   "url": "https://filmoteket.no/film/196436",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/e262e452-55d3-404a-ab33-16cf18ec0c69/sm.webp",
+   "aar": 2025,
+   "minutt": 125
   },
   {
    "id": "196462",
@@ -73,14 +81,6 @@
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/370ba7c9-c68b-4519-bffc-86771538d158/sm.webp",
    "aar": 2022,
    "minutt": 94
-  },
-  {
-   "id": "196338",
-   "tittel": "Maria",
-   "url": "https://filmoteket.no/film/196338",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/f73d4344-669e-4fb9-befa-c21fb16f3dd4/sm.webp",
-   "aar": 2024,
-   "minutt": 124
   }
  ]
 }
