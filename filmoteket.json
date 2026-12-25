@@ -1,5 +1,5 @@
 {
- "henta": "2026-12-22T10:12:14+00:00",
+ "henta": "2026-12-25T10:30:32+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -35,20 +35,20 @@
    "minutt": 92
   },
   {
-   "id": "196436",
-   "tittel": "Colours of time",
-   "url": "https://filmoteket.no/film/196436",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/e262e452-55d3-404a-ab33-16cf18ec0c69/sm.webp",
-   "aar": 2025,
-   "minutt": 125
-  },
-  {
    "id": "196462",
    "tittel": "Flophouse America",
    "url": "https://filmoteket.no/film/196462",
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/55e98eb2-d127-448a-89cd-a3fdd6572886/sm.webp",
    "aar": 2025,
    "minutt": 80
+  },
+  {
+   "id": "196436",
+   "tittel": "Colours of time",
+   "url": "https://filmoteket.no/film/196436",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/e262e452-55d3-404a-ab33-16cf18ec0c69/sm.webp",
+   "aar": 2025,
+   "minutt": 125
   },
   {
    "id": "196334",
