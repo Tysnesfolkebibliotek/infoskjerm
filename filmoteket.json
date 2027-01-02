@@ -1,5 +1,5 @@
 {
- "henta": "2027-01-01T11:02:53+00:00",
+ "henta": "2027-01-02T10:21:42+00:00",
  "kjelde": "https://filmoteket.no/search?search-type=film&sort=mostviewed",
  "filmar": [
   {
@@ -35,6 +35,14 @@
    "minutt": 92
   },
   {
+   "id": "196436",
+   "tittel": "Colours of time",
+   "url": "https://filmoteket.no/film/196436",
+   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/e262e452-55d3-404a-ab33-16cf18ec0c69/sm.webp",
+   "aar": 2025,
+   "minutt": 125
+  },
+  {
    "id": "196368",
    "tittel": "I swear",
    "url": "https://filmoteket.no/film/196368",
@@ -57,14 +65,6 @@
    "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/55e98eb2-d127-448a-89cd-a3fdd6572886/sm.webp",
    "aar": 2025,
    "minutt": 80
-  },
-  {
-   "id": "196436",
-   "tittel": "Colours of time",
-   "url": "https://filmoteket.no/film/196436",
-   "bilete": "https://imageapi.norgesfilm.no/image/filmoteket/e262e452-55d3-404a-ab33-16cf18ec0c69/sm.webp",
-   "aar": 2025,
-   "minutt": 125
   },
   {
    "id": "196425",
